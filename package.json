@@ -34,7 +34,7 @@
     "checksums": "node ./scripts/write-dist-checksums.mjs",
     "verify:policy": "node ./scripts/verify-policy.mjs",
     "postinstall": "node ./scripts/ensure-xpcss.mjs",
-    "open": "npm run build:prep && firefox http://localhost:8086; npm run dev"
+    "open-website": "npm run build:prep && firefox http://localhost:8086; npm run dev"
   },
   "dependencies": {
     "@fontsource/fira-code": "^5.3.0",
