@@ -99,6 +99,3 @@ hello world
 line two
 ```
 
-```
-
-```
