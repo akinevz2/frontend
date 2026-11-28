@@ -10,7 +10,7 @@
 
 .hljs-comment,
 .hljs-quote {
-  color: #007b00 !important;
+  color: #3fb950 !important;
   font-style: italic;
 }
 
@@ -19,14 +19,14 @@
 .hljs-doctag,
 .hljs-meta .hljs-keyword,
 .hljs-template-tag {
-  color: #a31515 !important;
+  color: #f14c4c !important;
 }
 
 .hljs-string,
 .hljs-regexp,
 .hljs-meta .hljs-string,
 .hljs-addition {
-  color: #0451a5 !important;
+  color: #3b8eea !important;
 }
 
 .hljs-number,
@@ -35,14 +35,14 @@
 .hljs-template-variable,
 .hljs-attr,
 .hljs-attribute {
-  color: #b26700 !important;
+  color: #f08800 !important;
 }
 
 .hljs-title,
 .hljs-title.function_,
 .hljs-section,
 .hljs-name {
-  color: #795e26 !important;
+  color: #dcb67a !important;
 }
 
 .hljs-type,
@@ -51,18 +51,18 @@
 .hljs-builtin-name,
 .hljs-selector-class,
 .hljs-selector-id {
-  color: #267f99 !important;
+  color: #4ec9b0 !important;
 }
 
 .hljs-meta,
 .hljs-symbol,
 .hljs-bullet,
 .hljs-link {
-  color: #6f5ea8 !important;
+  color: #b392f0 !important;
 }
 
 .hljs-deletion {
-  color: #a31515 !important;
+  color: #f14c4c !important;
 }
 
 .hljs-emphasis {
@@ -76,18 +76,18 @@
 /* shell-session ("console"/"shell") blocks: the prompt marker arrives as
  * `hljs-meta prompt_`, and each session's input lines (prompt path +
  * command) arrive as nested `bash` spans; command output stays plain.
- * Prompts are muted purple, terminal input is green — so typing reads
+ * Prompts are muted purple, terminal input is pale yellow — so typing reads
  * differently from the ls/cat output between commands. */
 .hljs-meta.prompt_,
 .hljs-meta .hljs-prompt_ {
-  color: #6f5ea8 !important;
+  color: #b392f0 !important;
   user-select: none;
 }
 
 .language-console .bash,
 .language-shellsession .bash,
 .language-shell .bash {
-  color: #007b00 !important;
+  color: #feef69 !important;
 }
 
 /* The code panel is self-contained PURE BLACK, and the code element
@@ -125,16 +125,16 @@ pre .hljs {
 .hljs-literal,
 .hljs-attr,
 .hljs-attribute {
-  color: #9cdcfe !important;
+  color: #79c0ff !important;
 }
 
 .hljs-string {
-  color: #ce9178 !important;
+  color: #f5a97f !important;
 }
 
 .hljs-comment,
 .hljs-quote {
-  color: #6a9955 !important;
+  color: #3fb950 !important;
 }
 
 /* The UNCLASSIFIED spans: the JSON structural characters (braces, commas,
