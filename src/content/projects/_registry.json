@@ -1,6 +1,6 @@
 {
   "source": "github.com/akinevz2 (tags/releases) + raw package.json + registry.npmjs.org",
-  "generatedAt": "2026-11-28T17:46:07.189Z",
+  "generatedAt": "2026-11-28T17:58:32.969Z",
   "mode": "registry",
   "projects": {
     "doftiles": {
@@ -93,12 +93,11 @@
     },
     "frontend": {
       "repo": "akinevz2/frontend",
-      "tag": "v2.7.0",
+      "tag": "v3.0.0",
       "tagAt": null,
-      "manifestVersion": "2.7.1",
+      "manifestVersion": "3.0.0",
       "npm": null,
-      "version": "v2.7.1",
-      "drift": "the tag (v2.7.0) lags the manifest (v2.7.1) — tag the release"
+      "version": "v3.0.0"
     },
     "development": {
       "repo": "akinevz2/development",
