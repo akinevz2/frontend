@@ -1,7 +1,7 @@
 {
   "slug": "on-deploy",
   "title": "on-deploy",
-  "description": "the doftiles deployment orchestrator: verifies the WM-stack binaries, installs the missing ones through per-distro deploy scripts, runs the make install assurances (bun, postinstall trust, the herbctl binary), deploys the dependencies, and provisions the session stack from declarative profiles.",
+  "description": "the doftiles deployment orchestrator: verifies the WM-stack binaries, installs the missing ones through per-distro deploy scripts (batched behind one sudo elevation), manages the language toolchains the package builds need, drives the per-package depends Makefiles, and provisions the session stack from declarative manifests.",
   "github": "https://github.com/akinevz2/on-deploy",
   "lastModified": "2026-11-28",
   "content": {
@@ -12,10 +12,10 @@
       {
         "heading": "the repo it walks",
         "content": [
-          "the doftiles checkout is a structured deployment scope, declared in four manifests:",
-          "```text\nwm.required - required binaries, the deployment model and the deploy target\nstows.required - the stow packages\nsystem.required - each submodule with its dots-relative paths - the scope of the depends walk\nservices.required - the unit order\n```",
+          "the doftiles checkout is a structured deployment scope, declared in four manifests (ONE *.depends file each; the legacy *.required names are read as a migration fallback):",
+          "```text\nwm.depends - required binaries, the session model and the deploy target\nstow.depends - the stow packages\nsystem.depends - each submodule with its dots-relative paths - the scope of the depends walk\nservices.depends - the unit order\n```",
           "",
-          "each stow package owns its own dots/<pkg>/.local/state/depends/<pkg>.makefile (toolchain/build/link/install), and the session runs as systemd user units - on-deploy provisions both."
+          "each stow package owns its own dots/<pkg>/.local/share/depends/<pkg>/Makefile (metadata/build/install) - the stowed $HOME sees it as ~/.local/share/depends/<pkg>/Makefile - and the session runs as systemd user units - on-deploy provisions both."
         ],
         "theme": "open"
       },
@@ -24,7 +24,7 @@
         "content": [
           "a resolver, not a package list: the deploy script contract is `<target>.deploy <binary>` -> the providing package, and `install <binary>` -> the install command - one resolver script per distro, whatever the distro is.",
           "",
-          "the requirement walk is resolve, confirm, run, re-verify: every missing binary is resolved per <target>.deploy, printed before it runs (sudo prompts stay visible - the tty is unlocked), and re-verified after.",
+          "the requirement walk is batched: resolve every missing binary up front, then ONE package-manager command for the whole deduped package set - one sudo elevation, one consent gate, then every planned binary is re-verified. root credentials are granted UP FRONT (sudo -v on a clean tty) before any TUI, prompt or output - the mid-run password prompt is gone.",
           "",
           "the prompts ride a raw line reader (bun's readline wedges), and the menu works scripted or interactive."
         ],
@@ -33,20 +33,20 @@
       {
         "heading": "usage - the verbs",
         "content": [
-          "```text\ninstall / check - the requirement walk; check reports and exits 1 on missing (--json).\ndeploy - install every missing binary: resolve the package, show the command, confirm (Enter = yes), run it, then re-verify - a binary still missing after its command fails the run. --yes for non-interactive runs, --dry-run to preview.\nservices - the service.order (services.required) runner: check/start/stop/restart/status over the systemd user units, --no-block, stow-safe disable.\ndetect-server - the reachable-X probe (localhost:0.0 style): --persist-to-systemd writes DISPLAY into the manager env, --persist-to-env writes an rc.d-includable file.\ntoolchain - the make install assurances: bun through npm when missing, trust of the global bun packages' postinstall scripts, the herbctl binary built from the submodule checkout when missing.\ndepends - the per-package walk over system.required: every listed package runs its depends makefile; --only narrows, --build for sync+build.\nsnapshot - collect a machine's pre-existing config into doftiles' defaults/ (a stow-shaped package) before the first deploy overwrites it - the machine's prior state, versioned in git, restorable with one make target.\nconfigure - edit the deploy target and the required-package list from an interactive menu (or --target/--add/--remove flags).\n```"
+          "```text\ninstall / check - the requirement walk; install resolves every missing binary up front and runs ONE package-manager command for the deduped set (one sudo elevation, one consent gate, re-verify after) - bare invocation runs it (the on.deploy contract); check reports and exits 1 on missing (--json).\nsearch / pkg - find a binary's package / distro package ops\nstow / unstow / enable / disable - the stow-package verbs; enable/disable defer to a package's own rule when it declares one\npackages / managed - group ops over the per-package Makefiles / one package's adapter ops (link the built binary, consult metadata, report status)\npreserve - resolve stow conflicts: per file, the inline unified diff prints and ONE accept/reject line decides (archive / unarchive back up and restore the non-dots copies into defaults/)\nservices - the services.depends runner: check/start/stop/restart/status over the systemd user units (--yes for non-interactive runs; stop drops the .wants links instead of disabling, so a stow-linked unit file survives)\ndetect-server - the reachable-X probe (localhost:0.0 style): --persist-to-systemd exports DISPLAY to the user manager, --persist-to-env writes an rc.d-includable file\ntoolchain - language toolchains (--bun/--rustup): install through the platform's <target>.deploy scripts, bun falling back to npm --global; --check verifies only, --dry-run reports\ndepends - sync the dots submodules (manifest-scoped: system.depends is the source of truth) + drive each package's depends/<pkg>/Makefile rules (build/install depth)\nconfigure - edit the deploy target and the required-package list from an interactive menu (or --target/--add/--remove flags); saving applies itself (the apply verb folded in)\ncontribute - sync the dots repo + submodules with origin (rebase conflicts branch); supports shows the knob + method syntax\n```"
         ],
         "theme": "open"
       },
       {
-        "heading": "usage - the profiles",
+        "heading": "usage - the session models",
         "content": [
-          "four session models, co-installable where it makes sense:",
+          "four session models, co-installable where it makes sense - the model is a `session = <model>` line in wm.depends (wsl-systemd by default), resolved with the deploy target into one of the three implementations (debian-wsl, debian, archlinux):",
           "**wsl-systemd** - no display manager: hlwm runs as the systemd user unit herbst.service, waiting for the Windows-side X server (VcXsrv) to be reachable; provision even checks the Windows partition for VcXsrv and offers a silent install from the SourceForge feed",
           "**nested** - hlwm inside an Xvfb framebuffer, shared over VNC (:5900) and browser noVNC (:6080), with an RDP surface layered on top (xrdp's Xvnc module attaches to the same framebuffer; 3389 stays free for the Windows side)",
           "**xinit** - startx runs ~/.xinitrc; no display manager",
           "**greetd** - greetd + tuigreet own the console (the bare-OS target)",
           "",
-          "a profile declares units (systemd user units) and env overrides (written to ~/.config/doftiles/env, read by the units via EnvironmentFile). the make deploy tui selects the session model, the features, the units and the env - and writes deploy.profile before stowing anything."
+          "the session and target live in the manifest, editable through the configure tui or flags - saving applies itself: the target's generic step list runs (wsl: the VcXsrv check + the session verify). unit enabling belongs to the dots services flow (services.depends) and the package Makefiles; DISPLAY is decided once - detect-server --persist-to-systemd exports it to the user manager, no unit hardcodes it."
         ],
         "theme": "open"
       },
@@ -55,19 +55,20 @@
         "content": [
           "non-interactive runs abort cleanly demanding --yes instead of blocking on prompts; a failed install fails the run.",
           "",
-          "the only true external requirement is passwordless sudo (or an interactive prompt) for platform package installation.",
+          "root credentials are requested up front (passwordless sudo short-circuits; an interactive sudo -v runs on a clean tty before ANY work) - refusal or a tty-less run aborts loudly.",
           "",
-          "profiles enable additively: activating a second profile never disables the first's units."
+          "the archive store is a stow-shaped defaults/ package: the per-package special steps (which files matter) live in the package Makefiles; on-deploy owns the generic archive/unarchive mechanics only."
         ],
         "theme": "open"
       },
       {
-        "heading": "stable in v1.4.x",
-        "status": "v1.4.2",
+        "heading": "stable in v1.6.x",
+        "status": "v1.6.1",
         "content": [
-          "version probing reads the package manager (dpkg-query, pacman) instead of spawning the binary - GUI programs no longer initialize a display backend on the walk and flash a window mid-deploy.",
-          "the managed status reports `installed <version>`, read from the same package-manager query.",
-          "the four manifests, configure and the profile walk are the stable surface since 1.4.0."
+          "v1.6.0 - the USER-BRANCH configuration model: the skip-worktree dance is retired; configure reads the manifest and writes the live file (ONE *.depends file each).",
+          "v1.5.0 - the buffered-output sanitisation pass + the consent doctrine: sudo credentials are granted up front, the batched install is one sudo elevation and one consent gate.",
+          "the adapter router resolves DOTS + PKG_ROOT from the doftiles.conf record for every make run; managed links the adapters' built binaries (herbctl, polyframes, polytags).",
+          "the four manifests, configure and the session walk are the stable surface since 1.4.0."
         ],
         "theme": "open"
       },
@@ -76,7 +77,7 @@
         "content": [
           {
             "heading": "github repository",
-            "content": "v1.4.2",
+            "content": "v1.6.1",
             "link": "https://github.com/akinevz2/on-deploy"
           },
           {
@@ -85,13 +86,13 @@
             "link": "/projects/doftiles"
           },
           {
-            "heading": "herbctl - the binary the toolchain step builds",
-            "content": "v1.2.1",
+            "heading": "herbctl - the adapter the managed step links",
+            "content": "v1.20.1",
             "link": "/projects/herbctl"
           },
           {
-            "heading": "polyframes - the artifact the deps step deploys",
-            "content": "v2.2.0",
+            "heading": "polyframes - the artifact the depends step builds",
+            "content": "v2.5.0",
             "link": "/projects/polyframes"
           }
         ],
