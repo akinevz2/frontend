@@ -2,28 +2,27 @@
   "slug": "got-source",
   "title": "get",
   "github": "https://github.com/akinevz2/got-source",
-  "description": "One command for the terminal's common reflexes: what you hand `get` decides what it does — a directory gets listed, a file gets displayed, a word gets grepped, a loose query over a folder becomes a filename search with an fzf pick, `+` watches a file live, `@` opens the editor, and `-` forces a plain stdout view. The `get` function also owns the cd flow, so cd+ls is one step.",
+  "description": "One command for the terminal's common reflexes: what you hand `get` decides what it does — a directory gets listed, a file gets displayed, and a search is one `filename:filecontent` token away from exact; `+` watches a file live through the watch chain, `@` opens the editor, `-` forces a plain stdout view, and the `get` function owns the cd flow, so cd+ls is one step.",
   "content": {
-    "heading": "get - fast cd+ls for folders, with file viewing and search",
+    "heading": "get - fast cd+ls for folders, with file viewing and the filename:filecontent search",
     "content": [
-      "`get` is a traversal-first helper for the terminal: most invocations are a single `get` away from where you are, and the `-` back-navigation keeps a history of the directories you've been in. The purpose of `get` is to make the cd+ls workflow fast for folders — and it additionally provides support for viewing files in bat, cat, and vim, and supports reading links/PATH items.",
-      "`get` is implemented as a bash function (for cd support), backed by `got` — the POSIX-sh script holding all the logic (listing, cat/bat display, grep, filename search + fzf picking, `$PATH` resolution).",
-      "`@<name>` is interactive-first: it opens the file in `$EDITOR`, resolving `$PATH` commands and symlinks to the real file; when the session is not a tty (stdin or stdout is piped, as in `cat \"$(get @x)\"`), it prints the canonical resolved path instead. `+<name>` is the watcher: it execs into `blitch view` — the inotify-based, colour-coded live pager — and `got` is gone; no polling happens in `got` at all. Without blitch on PATH — or when the target is a folder, or extra arguments are present — it degrades to exactly the editor action. `-<name>` forces a plain stdout view of that one argument, wherever it appears (before `--`), winning over the editor, the watch, and the query split.",
+      "`get` is a traversal-first helper for the terminal: most invocations are a single `get` away from where you are, and the `-` back-navigation keeps a history of the directories you've been in. What you hand it decides what it does — a directory gets listed, a file gets displayed through the display chain, and a search is one `<filename>:<filecontent>` token away from exact.",
+      "`get` is implemented as a bash function (for cd support), backed by `got` — the POSIX-sh script holding all the logic (the staged search grammar, the fail-fast chains, `$PATH` resolution, the `+`/`-`/`@` prefixes).",
+      "`@<name>` is interactive-first: it opens the file through the edit chain, resolving `$PATH` commands and symlinks to the real file; when the session is not a tty (stdin or stdout is piped, as in `cat \"$(get @x)\"`), it prints the canonical resolved path instead. `+<name>` is the watcher: it dispatches through the watch chain — `blitch view` first, the inotify-based, colour-coded live pager — and `got` is gone into the winner; no polling happens in `got` at all. `-<name>` forces a plain stdout view of that one argument, wherever it appears (before `--`), winning over the watch, the editor, and the query split.",
       {
         "heading": "Usage",
         "content": [
-          "get                              ls -al the current directory",
-          "get +<name> [more...]            watch <name> live via blitch view (the colour-coded inotify pager); without blitch — or for a folder or extra args — degrade to the editor action",
-          "get @<name> [more...]            open <name> in $EDITOR; if not a local file, resolve it on $PATH and follow symlinks to the real file; non-interactive callers get the resolved path(s) printed",
-          "get @                            ls the current directory, then find extra names beneath it",
-          "get -<name> [more...]            force a plain stdout view of each -prefixed argument (any position before \"--\"; wins over +, @, grep)",
-          "got <dir> [names...]             ls the dir, then find each name beneath it",
-          "got <file...>                    cat/bat the files",
-          "got <queries...> <file|dir>      grep each query (with file+line numbers); for a folder, find matching filenames and fzf-pick one",
-          "got <queries...> -- <file|dir>…  same, with an explicit queries/targets split",
-          "got -n <queries...> <dir>        filename search + fzf pick",
+          "got                              ls -al the current directory",
+          "got +<name> [more...]            watch <name> through the watch chain: blitch view (the inotify colour pager) → $PAGER → cat; a folder or extra args degrade to the display action",
+          "got @<name> [more...]            edit <name> through the edit chain: $VISUAL → $EDITOR → cat; if <name> is not a local file, resolve it on $PATH and follow symlinks to the real file; non-interactive: print the resolved path(s) instead",
+          "got @                            ls the current directory, then find extra names beneath it",
+          "got -<name> [more...]            force a plain stdout view of each -prefixed argument (any position before \"--\"; wins over +, @, and the search) — never a chain",
+          "got <file...>                    display the files through the display chain: $EDITOR → cat",
+          "got <filename>:<filecontent> <haystack>   the unified search: files named <filename> under <haystack>, grepped for <filecontent>.  Omit a part to widen: `:text` greps the whole haystack, `name:` locates by filename only; a bare query (no colon) stages names first, contents second; a token with a non-leading `::` stays a literal query, so `std::vector` greps verbatim",
+          "got <queries...> <file|dir>      same grammar — file targets always grep the content part",
+          "got <queries...> -- <file|dir>…  same, with \"--\" making the queries/targets split explicit",
           "get -                            cd to the previous directory first",
-          "get <dir> [names...]             cd into <dir>, then behave like `got .`",
+          "get <dir> [names...]             cd into <dir>, then search it: `got . <names...>` (names-first staging)",
           "",
           {
             "include": "/blog/releases/get-traversal.md"
@@ -32,31 +31,61 @@
         "theme": "open"
       },
       {
+        "heading": "Search: one grammar, <filename>:<filecontent>",
+        "content": [
+          "A query token is `<filename>:<filecontent>` against a directory target (the haystack). Omitting a part widens the search:",
+          "Makefile:traversal src/ — files named Makefile under src/, grepped for traversal WITHIN the located files only",
+          "Makefile: src/ — filenames only: locate (the \"got: filenames matching X under Y\" banner on stderr), fzf-picked when interactive and opened through the edit chain; no match reports \"no filenames matching\" and skips the grep",
+          ":traversal src/ — content only: recursive grep with file:line over the whole haystack (the \"got: contents matching\" banner)",
+          "traversal src/ — bare query: auto staging — filenames first, contents second; a typo'd name still greps, a real filename never floods stdout",
+          "The parts are literal: `find -name` exactness for the filename, `grep -e` for the content. Three parsing rules keep the grammar honest: a LEADING colon makes everything after it the content pattern, so content containing colons is written with one (`:std::vector`); a token with a NON-LEADING `::` stays a literal query (`std::vector` greps verbatim, no split); a single non-leading colon splits at the FIRST colon (`a:b:c` → name `a`, content `b:c`). The old `-n`/`-c` switches are removed: `-n` now resolves as a forced-view of a file named \"n\" and fails loudly with the new grammar as the hint.",
+          "",
+          {
+            "include": "/blog/releases/get-grammar.md"
+          }
+        ],
+        "theme": "open"
+      },
+      {
         "heading": "Split rule",
         "content": [
-          "Without `--`: an argument that exists as a file/dir is a target, everything else is a query. If there are no queries at all, targets are displayed; if there are queries, targets are searched."
+          "Orientation-free: targets are the arguments that exist as paths, in any position — `got src Makefile:traversal` and `got Makefile:traversal src` are the same search (the old order-dependent ls+find vs content-grep split is gone). `--` forces the queries/targets split explicitly: queries come before, targets after.",
+          "No queries at all → the targets are displayed (dirs are ls'ed, files go through the display chain, symlinks print only their canonical real path). Queries present → the targets are searched. File targets always grep the content part — the meaningful one — with no names stage. A lookup whose every argument fails to exist falls back to `$PATH` resolution: an argument that resolves to a command prints only the resolved path, so `get $(get <cmd>)` shows the (script) file's contents."
+        ],
+        "theme": "open"
+      },
+      {
+        "heading": "Fail-fast chains",
+        "content": [
+          "The three display actions resolve through a candidate list, tried in order — a chain:",
+          "@  edit     $VISUAL → $EDITOR → cat        (override: GOT_EDIT)",
+          "+  watch    blitch view → $PAGER → cat     (override: GOT_WATCH)",
+          "   display  $EDITOR → cat                  (override: GOT_DISPLAY)",
+          "A candidate whose binary does not resolve on `$PATH` is skipped; interactively, a resolved candidate that exits non-zero on an existing file (\"errors out on open\") falls through to the next candidate. NON-interactive callers (stdin or stdout not a tty) bypass the chain entirely and get the terminal fallback — the chain's LAST entry — directly: `@` keeps printing the canonical resolved path(s), so `cat \"$(get @x)\"` keeps working. An override (`GOT_EDIT` / `GOT_WATCH` / `GOT_DISPLAY`) replaces the WHOLE default chain — keep the terminal fallback in it.",
+          "The watch dispatches into the winner — `blitch view`, the inotify colour-coded temporal diff — and `got` is gone into it; no polling happens in `got` at all. A folder target, or extra arguments (the watch candidates view a single FILE), degrade the `+` action to the display chain.",
+          "Interactive content output is never refused: anything longer than `GOT_PAGE_LINES` lines (default 40) pages through `$PAGER` (`less` as the fallback); scripts always get the full raw output."
         ],
         "theme": "open"
       },
       {
         "heading": "Implementation",
         "content": [
-          "`get` is implemented as a bash function (for cd support), backed by `got` — the POSIX-sh script holding all the logic (listing, cat/bat display, grep, filename search + fzf picking, `$PATH` resolution, the `+`/`-`/`@` prefixes).",
-          "Watching owns no polling in `got`: `+<name>` execs into `blitch view` — a live pager whose inotify watcher observes the file's parent directory filtered by basename, so editor-style atomic saves (temp file + rename over the original) cannot kill the watch, with a 40 ms trailing-edge debounce coalescing one save's event burst into a single redraw. Without blitch on PATH — or for folder targets and extra arguments — the watch degrades to the editor action."
+          "`get` is implemented as a bash function (for cd support), backed by `got` — the POSIX-sh script holding all the logic: the query parser (`split_query`), the staged search, the chain dispatchers, the temp-file output buffering with the interactive flood paging, the `$PATH` resolution, the `+`/`-`/`@` prefixes.",
+          "Watching owns no polling in `got`: `+<name>` dispatches into the watch chain winner — blitch's inotify watcher observes the file's parent directory filtered by basename, so editor-style atomic saves (temp file + rename over the original) cannot kill the watch, with a 40 ms trailing-edge debounce coalescing one save's event burst into a single redraw."
         ],
         "theme": "open"
       },
       {
         "heading": "Why two names",
         "content": [
-          "`got` is a POSIX-sh script, `get` is a thin bash/zsh function wrapping it — a subprocess can't `cd` for you, so the function owns the cd-then-list flow while `got` holds all the viewing/searching logic. The `@<name>` opener degrades gracefully: interactive, it opens `$EDITOR`; piped (scripts, agents, `cat \"$(get @x)\"`), it prints the canonical resolved path instead — and bare `get -` still cds to the previous directory before anything else runs."
+          "`got` is a POSIX-sh script, `get` is a thin bash/zsh function wrapping it — a subprocess can't `cd` for you, so the function owns the cd-then-list flow while `got` holds all the viewing/searching logic. The `@<name>` opener degrades gracefully: interactive, it opens through the edit chain; piped (scripts, agents, `cat \"$(get @x)\"`), it prints the canonical resolved path instead — and bare `get -` still cds to the previous directory before anything else runs."
         ],
         "theme": "open"
       },
       {
         "heading": "Requirements",
         "content": [
-          "blitch — the inotify-based colour-coded live pager behind `+` watching; without it the watch degrades to the editor action. bat — richer file display; without it, plain cat is used. fzf — the pick UI for folder filename search; without it the search still prints matches."
+          "blitch — the inotify live pager heading the watch chain (`+`); without it the watch falls to `$PAGER`, then `cat`. bat — the richer forced-stdout display (`-`); without it, plain `cat`. fzf — the pick UI for filename-stage matches; without it the matches still print, just without the picker. less (or `$PAGER`) — the flood paging for long interactive content output."
         ],
         "theme": "open"
       },
@@ -70,6 +99,6 @@
       }
     ]
   },
-  "lastModified": "2026-11-27",
+  "lastModified": "2026-11-28",
   "group": "latest"
 }
