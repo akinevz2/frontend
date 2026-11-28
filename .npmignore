@@ -1,4 +1,23 @@
-public/dist.7z
-public/RuegConfig.7z
-dist/
-admin/
+# Large downloadable addon packs served at runtime from public/.
+# Excluded from the npm tarball to keep it under the registry's
+# payload limit (~342 MB of the tarball).
+public/classic.zip
+public/tbc.zip
+public/forever.zip
+
+# Mirror the gitignored build artifacts (npm uses .npmignore instead
+# of .gitignore once the former exists).
+dist
+dist-ssr
+*.tsbuildinfo
+*.log
+lerna-debug.log*
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs
+.cache/
+.scannerwork/
+admin/wwwroot/
+docker
