@@ -3,7 +3,7 @@
   "title": "polytags",
   "description": "A polybar workspace-list renderer for herbstluftwm — a native bunli binary that renders the tagspace label line, handles the bar's mouse interface (left click focuses, scroll cycles, right click opens the tag menu), and provides a small command surface over the hlwm tags.",
   "github": "https://github.com/akinevz2/polytags",
-  "lastModified": "2026-11-24",
+  "lastModified": "2026-11-28",
   "content": {
     "heading": "polytags — the architecture",
     "content": [
@@ -20,6 +20,17 @@
           "![logical](https://mermaid.ink/img/eyJjb2RlIjoiZmxvd2NoYXJ0IExSXG4gICAgVVt0aGUgdXNlciBjbGlja3MgYSBsYWJlbF0gLS0-IEZbbGVmdDogZm9jdXMgdGhlIHRhZ3NwYWNlXVxuICAgIFUgLS0-IFJbcmlnaHQ6IHRoZSB0YWcgbWVudV1cbiAgICBSIC0tPiBBW2FkZCAvIGNsb3NlIC8gbGF1bmNoZXIg4oCUIGVhY2ggcmVzb2x2ZXMgdGhyb3VnaCBoZXJic3RjbGllbnQgb3IgaGVyYmN0bF1cbiAgICBVIC0tPiBTW3Njcm9sbDogY3ljbGUgdGFnc3BhY2VzXVxuIiwibWVybWFpZCI6eyJ0aGVtZSI6ImJhc2UiLCJ0aGVtZVZhcmlhYmxlcyI6eyJiYWNrZ3JvdW5kIjoiIzNhM2EzYSIsInByaW1hcnlDb2xvciI6IiMzZDNkM2QiLCJwcmltYXJ5Qm9yZGVyQ29sb3IiOiIjNWE1YTVhIiwicHJpbWFyeVRleHRDb2xvciI6IiNlNmU2ZTYiLCJsaW5lQ29sb3IiOiIjOWE5YTlhIiwiZWRnZUxhYmVsQmFja2dyb3VuZCI6IiMzYTNhM2EiLCJjbHVzdGVyQmtnIjoiIzMzMzMzMyIsImNsdXN0ZXJCb3JkZXIiOiIjNWE1YTVhIiwiZm9udFNpemUiOiIxNHB4In0sInRoZW1lQ1NTIjoic3ZnLCAjY29udGFpbmVyIHsgYm9yZGVyLXJhZGl1czogMTJweDsgfSAubm9kZSByZWN0LCAubm9kZSBwb2x5Z29uIHsgcng6IDhweDsgcnk6IDhweDsgfSAuZWRnZUxhYmVsIGZvcmVpZ25PYmplY3QgZGl2LCAuZWRnZUxhYmVsIHNwYW4uZWRnZUxhYmVsLCAubGFiZWxCa2cgeyBiYWNrZ3JvdW5kLWNvbG9yOiAjM2EzYTNhOyB9In0sImJhY2tncm91bmRDb2xvciI6IiMzYTNhM2EifQ?type=png)"
         ],
         "theme": "open"
+      },
+      {
+        "heading": "links",
+        "theme": "open",
+        "content": [
+          {
+            "heading": "github repository",
+            "content": "the bunli binary over the hlwm tagspace — releases and issues live there",
+            "link": "https://github.com/akinevz2/polytags"
+          }
+        ]
       }
     ],
     "theme": "open"

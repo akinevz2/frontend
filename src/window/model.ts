@@ -16,6 +16,7 @@ export type WindowNode = {
   depth: number;
   heading?: string | undefined;
   link?: string | undefined;
+  okLink?: string | undefined;
   externalLink: boolean;
   themes: ThemeName[];
   className?: string | undefined;
@@ -155,6 +156,7 @@ function buildNode(section: Section, id: string, depth: number): WindowNode {
     depth,
     heading: section.heading,
     link: section.link,
+    okLink: section.okLink,
     externalLink: Boolean(section.externalLink),
     themes: toThemes(section.theme),
     className: section.className,

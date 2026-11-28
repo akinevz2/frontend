@@ -3,7 +3,9 @@ import { hasContent, type WindowNode } from "./model";
 import { useWindowStore } from "./state";
 
 /** OK follows the window's link if it has one, otherwise expands the
- * window. The OK middleware is all signals with no callback threading:
+ * window. The destination is the section's okLink when it names one
+ * (the title bar keeps following `link`), the link itself otherwise.
+ * The OK middleware is all signals with no callback threading:
  * on the maximized rail a link-less window MINIMIZES AND REVEALS
  * (window:minimize plays the click + slide-off, window:reveal expands
  * the section inline), an inline linked window whose section carries no
@@ -25,7 +27,10 @@ export function OkButton({ node }: { node: WindowNode }) {
 
   const onClick = () => {
     const maximized = flagsOf(node.id).maximized;
-    if (maximized && !node.link) {
+    // OK's destination: the section's okLink when it names one, the
+    // window's link otherwise (see the header comment).
+    const link = node.okLink ?? node.link;
+    if (maximized && !link) {
       // The maximized rail's OK on a link-less window: the minimize
       // choreography (click + slide-off) takes the view down, then the
       // section reveals inline — the OK button IS the back-out gesture.
@@ -40,11 +45,10 @@ export function OkButton({ node }: { node: WindowNode }) {
     // what the reader already has inline. Once the window IS maximized
     // (a permalink landing also does that even content-free), the press
     // falls through to the navigation.
-    if (node.link && !maximized && !hasContent(node)) {
+    if (link && !maximized && !hasContent(node)) {
       dispatch("window:maximize", { id: node.id });
       return;
     }
-    const { link } = node;
     // OK revealing a section never rewrites the URL-hash: the maximized
     // view's push owns the URL while a window is up, and the off-site
     // departure bookmarks its window into the entry's STATE instead.

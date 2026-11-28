@@ -10,11 +10,12 @@ import { PageWindows } from "@/window";
 const projectWindow = (project: (typeof projects)[number]): Section => ({
   heading: project.title,
   theme: "open",
+  // The card's title (and the static snapshot's heading anchor) stays
+  // the project page; OK leaves for the GitHub repo via okLink — so the
+  // body keeps only the project-page link.
   link: projectPath(project),
-  content: [
-    project.description,
-    `[Project page](${projectPath(project)}) · [GitHub](${project.github})`,
-  ],
+  okLink: project.github,
+  content: [project.description, `[Project page](${projectPath(project)})`],
 });
 
 /** The page's content tree builder, exported for the build-time SEO

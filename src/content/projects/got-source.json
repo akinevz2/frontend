@@ -4,7 +4,7 @@
   "github": "https://github.com/akinevz2/got-source",
   "description": "One command for the terminal's common reflexes: what you hand `get` decides what it does — a directory gets listed, a file gets displayed, and a search is one `filename:filecontent` token away from exact; `+` watches a file live through the watch chain, `@` opens the editor, `-` forces a plain stdout view, and the `get` function owns the cd flow, so cd+ls is one step.",
   "content": {
-    "heading": "get - fast cd+ls for folders, with file viewing and the filename:filecontent search",
+    "heading": "get - fast cd+ls for folders, where you head is what you get",
     "content": [
       "`get` is a traversal-first helper for the terminal: most invocations are a single `get` away from where you are, and the `-` back-navigation keeps a history of the directories you've been in. What you hand it decides what it does — a directory gets listed, a file gets displayed through the display chain, and a search is one `<filename>:<filecontent>` token away from exact.",
       "`get` is implemented as a bash function (for cd support), backed by `got` — the POSIX-sh script holding all the logic (the staged search grammar, the fail-fast chains, `$PATH` resolution, the `+`/`-`/`@` prefixes).",
@@ -95,6 +95,17 @@
           "make install          # ~/.local prefix — distributes files only, never edits rc files",
           "The shell extension is wired by sourcing the deployed hook ONCE from your rc file (add the line yourself; dots machines wire it via ~/.shellx.rc): [ -f \"$HOME/.local/share/got/hook.sh\" ] && . \"$HOME/.local/share/got/hook.sh\"",
           "An existing hook.sh is preserved on install (theirs wins); make install FORCE=1 clobbers it with the shipped default (the upgrade path). The repo's hook.sh is a gitignored path, force-add tracked and skip-worktree'd, so per-machine content and local tweaks stay out of git status. Knobs: PREFIX=..., DESTDIR=... (staging), SKIP_RC=1 (skip the wiring report), RC_FILES=\"...\" (wiring-report scope). make uninstall removes the owned files — the rc line goes inert automatically; make uninstall-rc strips LEGACY marker blocks from old installs; make check smoke-tests the tree."
+        ]
+      },
+      {
+        "heading": "links",
+        "theme": "open",
+        "content": [
+          {
+            "heading": "github repository",
+            "content": "the `got` POSIX-sh script and the `get` function — issues and the release notes live there",
+            "link": "https://github.com/akinevz2/got-source"
+          }
         ]
       }
     ]

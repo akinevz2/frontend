@@ -1,3 +1,4 @@
+import { useSignals } from "@/lib/signals";
 import type { WindowNode } from "./model";
 import { DRAG_HINT } from "./summonDrag";
 
@@ -30,6 +31,28 @@ export function TitleBar({
   onDoubleClick,
 }: Props) {
   const heading = node.heading ?? "";
+  // Internal title-bar links ride the router (the pageSlide choreography
+  // only plays on pushState — a raw anchor's full document load skips
+  // it), the same app:navigate convention the OK button runs; external
+  // and asset links keep the browser's native navigation. Modified
+  // clicks (new tab/window) pass through untouched.
+  const { dispatch } = useSignals();
+  const link = node.link;
+  const routesThroughApp =
+    typeof link === "string" && /^\/(?!\/)/.test(link) && !/\.\w+$/.test(link);
+  const onHeadingClick = (event: React.MouseEvent) => {
+    if (!routesThroughApp) return;
+    if (
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.shiftKey
+    )
+      return;
+    event.preventDefault();
+    dispatch("app:navigate", { to: link });
+  };
   return (
     <div
       className="title-bar"
@@ -50,6 +73,7 @@ export function TitleBar({
         {node.link ? (
           <a
             href={node.link}
+            onClick={onHeadingClick}
             {...(node.externalLink || /^https?:/.test(node.link)
               ? { rel: "noreferrer" }
               : {})}

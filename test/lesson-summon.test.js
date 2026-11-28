@@ -11,6 +11,7 @@ import React, { useRef, createElement as h } from "react";
 import { createRoot } from "react-dom/client";
 import { summonTargetOf, LessonSummon } from "../src/window/LessonSummon.tsx";
 import { beginSummonDrag } from "../src/window/summonDrag.ts";
+import { onSignal } from "../src/lib/signals.tsx";
 import { PageWindows } from "../src/window/index.ts";
 import { WindowProvider } from "../src/window/state.tsx";
 import { SignalProvider } from "../src/lib/signals.tsx";
@@ -379,4 +380,96 @@ test("a pointerdown on a title-bar CONTROL is a button press, never a drag start
   assert.equal(raised, false, "the ✕ press never starts a drag");
   beginSummonDrag(args(titleBar));
   assert.equal(raised, true, "a press on the bar itself drags");
+});
+
+/* ------------------------------------------- the title-bar link's bus */
+
+const waitForDom = async (what, probe) => {
+  for (let i = 0; i < 100; i++) {
+    const value = probe();
+    if (value) return value;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  assert.ok(false, `timed out waiting for ${what}`);
+};
+
+test("title-bar internal links ride the bus (app:navigate); external stay native", async () => {
+  const observed = [];
+  const off = onSignal("app:navigate", ({ to }) => observed.push(to));
+  // jsdom cannot follow links: record whether the click arrived at the
+  // LAST bubble listener already default-prevented (the interception),
+  // then cancel the default so jsdom's navigation attempt stays silent.
+  let intercepted = null;
+  const spy = (event) => {
+    intercepted = event.defaultPrevented;
+    event.preventDefault();
+  };
+  dom.window.document.addEventListener("click", spy);
+
+  const renderCard = async (section) => {
+    const container = dom.window.document.createElement("div");
+    dom.window.document.body.appendChild(container);
+    const root = createRoot(container);
+    root.render(
+      h(
+        SignalProvider,
+        null,
+        h(
+          WindowProvider,
+          { roots: [section] },
+          h(PageWindows, { content: section }),
+        ),
+      ),
+    );
+    return {
+      root,
+      anchor: await waitForDom("the title-bar link", () =>
+        container.querySelector(".title-bar-text a"),
+      ),
+      container,
+    };
+  };
+  const click = (extra = {}) =>
+    new dom.window.MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      button: 0,
+      ...extra,
+    });
+
+  // Internal: intercepted — no document load, the pageSlide
+  // choreography rides the app:navigate push it triggers.
+  const internal = await renderCard({
+    heading: "depot card",
+    link: "/projects/depot",
+    content: ["body"],
+  });
+  internal.anchor.dispatchEvent(click());
+  await waitForDom("the dispatch", () => (observed.length ? observed : null));
+  assert.deepEqual(observed, ["/projects/depot"]);
+  assert.equal(intercepted, true, "the internal click is intercepted");
+
+  // Modified clicks keep the browser's native meaning (new tab).
+  internal.anchor.dispatchEvent(click({ ctrlKey: true }));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(intercepted, false, "ctrl+click passes through");
+  assert.deepEqual(observed, ["/projects/depot"], "no dispatch for ctrl+click");
+
+  // External: the anchor is native — nothing rides the bus.
+  const external = await renderCard({
+    heading: "repo card",
+    link: "https://github.com/akinevz2/depot",
+    content: ["body"],
+  });
+  external.anchor.dispatchEvent(click());
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(intercepted, false, "the external click is native");
+  assert.deepEqual(observed, ["/projects/depot"], "no dispatch for external");
+
+  dom.window.document.removeEventListener("click", spy);
+  off();
+  internal.root.unmount();
+  external.root.unmount();
+  internal.container.remove();
+  external.container.remove();
 });

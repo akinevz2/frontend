@@ -73,8 +73,8 @@ test("include directives target a file under public/", async () => {
 test("every project document is complete and routable", async () => {
   const { readdirSync } = await import("node:fs");
   const files = readdirSync("src/content/projects").filter(
-      (f) => f.endsWith(".json") && !f.startsWith("_"),
-    );
+    (f) => f.endsWith(".json") && !f.startsWith("_"),
+  );
   assert.ok(files.length > 0);
   for (const file of files) {
     const project = JSON.parse(
@@ -107,11 +107,29 @@ test("every project document is complete and routable", async () => {
   }
 });
 
+test("every project page carries a github link to its repo", async () => {
+  const { readdirSync } = await import("node:fs");
+  const files = readdirSync("src/content/projects").filter(
+    (f) => f.endsWith(".json") && !f.startsWith("_"),
+  );
+  for (const file of files) {
+    const project = JSON.parse(
+      readFileSync(`src/content/projects/${file}`, "utf8"),
+    );
+    // The listing's OK buttons ride okLink, so the PAGE must carry the
+    // repo link itself — the content tree is what gets rendered.
+    assert.ok(
+      JSON.stringify(project.content).includes(project.github),
+      `${file}: the page links ${project.github}`,
+    );
+  }
+});
+
 test("every project carries a lastModified stamp (the listing sorts on it)", async () => {
   const { readdirSync } = await import("node:fs");
   const files = readdirSync("src/content/projects").filter(
-      (f) => f.endsWith(".json") && !f.startsWith("_"),
-    );
+    (f) => f.endsWith(".json") && !f.startsWith("_"),
+  );
   for (const file of files) {
     const project = JSON.parse(
       readFileSync(`src/content/projects/${file}`, "utf8"),

@@ -1,6 +1,6 @@
 {
   "baselineUrl": "https://akinevz.com/checksums.txt",
-  "generatedAt": "2026-11-28T14:28:47.044Z",
+  "generatedAt": "2026-11-28T17:18:42.324Z",
   "mutablePaths": [
     "blog/",
     "stories/",
@@ -75,9 +75,13 @@
     "blog/random/index.html",
     "blog/random/mum-can-we-have-an-os.html",
     "blog/random/mum-can-we-have-an-os/index.html",
+    "blog/random/opencode-ult.html",
+    "blog/random/opencode-ult/index.html",
     "blog/releases.html",
     "blog/releases/dotfiles_1_0_0.html",
     "blog/releases/dotfiles_1_0_0/index.html",
+    "blog/releases/get-grammar.html",
+    "blog/releases/get-grammar/index.html",
     "blog/releases/get-traversal.html",
     "blog/releases/get-traversal/index.html",
     "blog/releases/hlwm_and_herbstutil.html",

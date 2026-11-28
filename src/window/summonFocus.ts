@@ -39,6 +39,11 @@ export function refocusTrigger(id: string): void {
     recorded.focus();
     return;
   }
-  const fresh = document.querySelector(`a[href="#${CSS.escape(id)}"]`);
+  // href="#…" is an attribute VALUE, not an identifier — no CSS.escape
+  // (which jsdom lacks); only the quote/backslash inside the string need
+  // escaping.
+  const fresh = document.querySelector(
+    `a[href="#${id.replace(/["\\]/g, "\\$&")}"]`,
+  );
   if (fresh instanceof HTMLElement) fresh.focus();
 }

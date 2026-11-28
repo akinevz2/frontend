@@ -44,6 +44,11 @@ export type Section = {
   left?: Section["content"];
   right?: Section["content"];
   link?: string;
+  /** The OK button's destination, when it differs from the window's
+   * `link` (the title bar keeps following `link`): the projects-listing
+   * cards navigate OK to the GitHub repo while the card title stays the
+   * project page. */
+  okLink?: string;
   theme?: ThemeName | ThemeName[];
   embed?: string;
   /** Stable permalink anchor; defaults to the numeric tree index ("0"). */

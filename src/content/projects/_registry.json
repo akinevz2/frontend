@@ -1,6 +1,6 @@
 {
   "source": "github.com/akinevz2 (tags/releases) + raw package.json + registry.npmjs.org",
-  "generatedAt": "2026-11-24T22:48:41.598Z",
+  "generatedAt": "2026-11-28T15:38:57.773Z",
   "mode": "registry",
   "projects": {
     "doftiles": {
@@ -24,10 +24,10 @@
       "repo": "akinevz2/herbctl",
       "tag": "v1.6.1",
       "tagAt": null,
-      "manifestVersion": "1.18.0",
-      "npm": "1.7.0",
-      "version": "v1.18.0",
-      "drift": "the tag (v1.6.1) lags the manifest (v1.18.0) — tag the release"
+      "manifestVersion": "1.20.1",
+      "npm": "1.20.0",
+      "version": "v1.20.1",
+      "drift": "the tag (v1.6.1) lags the manifest (v1.20.1) — tag the release"
     },
     "herbstutil": {
       "repo": "akinevz2/herbstutil",
@@ -41,18 +41,10 @@
       "repo": "akinevz2/polyframes",
       "tag": "v2.3.1",
       "tagAt": null,
-      "manifestVersion": "2.4.0",
-      "npm": "2.2.0",
-      "version": "v2.4.0",
-      "drift": "the tag (v2.3.1) lags the manifest (v2.4.0) — tag the release"
-    },
-    "blitch": {
-      "repo": "akinevz2/blitch",
-      "tag": null,
-      "tagAt": null,
-      "manifestVersion": "1.0.1",
-      "npm": null,
-      "version": "v1.0.1"
+      "manifestVersion": "2.5.0",
+      "npm": "2.5.0",
+      "version": "v2.5.0",
+      "drift": "the tag (v2.3.1) lags the manifest (v2.5.0) — tag the release"
     },
     "got-source": {
       "repo": "akinevz2/got-source",
