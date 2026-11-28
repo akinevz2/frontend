@@ -1,6 +1,6 @@
 {
   "source": "github.com/akinevz2 (tags/releases) + raw package.json + registry.npmjs.org",
-  "generatedAt": "2026-11-28T15:38:57.773Z",
+  "generatedAt": "2026-11-28T17:46:07.189Z",
   "mode": "registry",
   "projects": {
     "doftiles": {
@@ -13,21 +13,19 @@
     },
     "on-deploy": {
       "repo": "akinevz2/on-deploy",
-      "tag": "v1.4.3",
+      "tag": "v1.6.1",
       "tagAt": null,
       "manifestVersion": "1.6.1",
       "npm": null,
-      "version": "v1.6.1",
-      "drift": "the tag (v1.4.3) lags the manifest (v1.6.1) — tag the release"
+      "version": "v1.6.1"
     },
     "herbctl": {
       "repo": "akinevz2/herbctl",
-      "tag": "v1.6.1",
+      "tag": "v1.20.1",
       "tagAt": null,
       "manifestVersion": "1.20.1",
       "npm": "1.20.0",
-      "version": "v1.20.1",
-      "drift": "the tag (v1.6.1) lags the manifest (v1.20.1) — tag the release"
+      "version": "v1.20.1"
     },
     "herbstutil": {
       "repo": "akinevz2/herbstutil",
@@ -39,12 +37,11 @@
     },
     "polyframes": {
       "repo": "akinevz2/polyframes",
-      "tag": "v2.3.1",
+      "tag": "v2.5.0",
       "tagAt": null,
       "manifestVersion": "2.5.0",
       "npm": "2.5.0",
-      "version": "v2.5.0",
-      "drift": "the tag (v2.3.1) lags the manifest (v2.5.0) — tag the release"
+      "version": "v2.5.0"
     },
     "got-source": {
       "repo": "akinevz2/got-source",
@@ -98,9 +95,10 @@
       "repo": "akinevz2/frontend",
       "tag": "v2.7.0",
       "tagAt": null,
-      "manifestVersion": "2.7.0",
+      "manifestVersion": "2.7.1",
       "npm": null,
-      "version": "v2.7.0"
+      "version": "v2.7.1",
+      "drift": "the tag (v2.7.0) lags the manifest (v2.7.1) — tag the release"
     },
     "development": {
       "repo": "akinevz2/development",
