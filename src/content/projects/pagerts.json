@@ -3,7 +3,7 @@
   "title": "pagerts",
   "description": "a TypeScript CLI that lists every link and resource a webpage references, as plain JSON.",
   "github": "https://github.com/akinevz2/pagerts",
-  "lastModified": "2026-10-28",
+  "lastModified": "2026-11-28",
   "content": {
     "heading": "pagerts - the webpage resource extractor",
     "content": [
@@ -33,17 +33,7 @@
         "content": [
           "```sh\n$ npm install --global pagerts\n$ pagerts https://example.com\n```",
           "",
-          "**pagerts** all <urls...> - scan every element instead of the default tags",
-          "",
-          "**pagerts** --dry-run <urls...> - preview the effective settings without fetching",
-          "",
-          "**pagerts** --tags a,img - restrict extraction to specific tags",
-          "",
-          "**pagerts** -p data-href - add link properties to search",
-          "",
-          "**pagerts** --timeout 5000 - abort fetches that take longer than 5s",
-          "",
-          "**pagerts** --no-json - the same report as a human-readable log"
+          "```text\npagerts all <urls...> - scan every element instead of the default tags\npagerts --dry-run <urls...> - preview the effective settings without fetching\npagerts --tags a,img - restrict extraction to specific tags\npagerts -p data-href - add link properties to search\npagerts --timeout 5000 - abort fetches that take longer than 5s\npagerts --no-json - the same report as a human-readable log\n```"
         ],
         "theme": "open"
       },

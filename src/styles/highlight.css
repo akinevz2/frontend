@@ -95,14 +95,28 @@
  * the JSON braces, commas, colons — inherited the window body's BLACK
  * font colour and vanished on the black background. The elements that
  * set font-colour black are the window-body text rules; scoping the
- * white to the panel wins the inheritance for everything inside. */
-pre code.hljs,
+ * white to the panel wins the inheritance for everything inside.
+ * The selector is the STRUCTURAL pre > code pair, not `.hljs`:
+ * rehype-highlight adds the hljs class only to languages it resolves —
+ * a ```text fence renders as bare `language-text` code, and an indented
+ * block as no class at all. Those must panel exactly like the rest,
+ * else they sit flush on the black (pre's own padding is zeroed in
+ * window.css; the panel alone owns the inset). */
+pre > code,
 pre .hljs {
   display: block;
   background: #000 !important;
   color: #fff !important;
-  padding: 10px 12px;
-  border-radius: 6px;
+  padding: 14px 16px;
+  /* The etched 98.css inset, owned by the panel: pre's own bevel paints
+   * at its padding-box edge, which the opaque panel now covers outright
+   * (window.css zeroes pre's padding). Carving the bevel INTO the panel
+   * edge keeps the sunken-inset read without a geometry-dependent ring. */
+  box-shadow:
+    inset -1px -1px #fff,
+    inset 1px 1px gray,
+    inset -2px -2px #dfdfdf,
+    inset 2px 2px #0a0a0a;
 }
 
 /* the tokens tuned for the black panel */

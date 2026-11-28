@@ -3,7 +3,7 @@
   "title": "herbstutil",
   "description": "the herbstluftwm compatibility layer: herbstclient attr output as clean typed JSON, shell completion mirroring herbstclient's own, and the parse/attr primitives every sibling tool builds on.",
   "github": "https://github.com/akinevz2/herbstutil",
-  "lastModified": "2026-11-02",
+  "lastModified": "2026-11-28",
   "content": {
     "heading": "herbstutil - the JSON bridge to herbstluftwm",
     "content": [
@@ -39,8 +39,7 @@
         "content": [
           "two ways to the same JSON: let herbstutil run herbstclient for you, or pipe herbstclient through the parse filter (the default command):",
           "```sh\n$ herbstutil attr clients.focus.  # run + parse in one\n$ herbstclient attr clients. | herbstutil parse\n$ herbstclient attr clients. | herbstutil   # parse is default\n```",
-          "`-s, --space <n>` - pretty-print with `n` spaces of indentation (default 4)",
-          "`-e, --escape` - skip all type conversion and keep every value exactly as herbstclient printed it: strings keep their literal quotes, escaped inside the JSON string",
+          "```text\n-s, --space <n> - pretty-print with n spaces of indentation (default 4)\n-e, --escape - skip all type conversion and keep every value exactly as herbstclient printed it: strings keep their literal quotes, escaped inside the JSON string\n```",
           "`parse` refuses to run attached to a terminal: as a filter it always reads from stdin."
         ],
         "theme": "open"
@@ -49,12 +48,7 @@
         "heading": "quirks - the value typing",
         "content": [
           "herbstclient annotates every attribute with a type hint in the first column of its listing; herbstutil uses that hint to emit properly typed JSON:",
-          "`s` (string) - JSON string, outer quotes stripped",
-          "`b` (bool) - JSON boolean",
-          "`i`, `u` (int, uint) - JSON number",
-          "`R` (rectangle) - `WIDTHxHEIGHT+X+Y` becomes an object { x, y, width, height }",
-          "`p` (point) - `XxY` becomes an object { x, y }",
-          "`c`, `r`, `n`, `f` (color, regex, named value, font) - string",
+          "```text\ns (string) - JSON string, outer quotes stripped\nb (bool) - JSON boolean\ni, u (int, uint) - JSON number\nR (rectangle) - WIDTHxHEIGHT+X+Y becomes an object { x, y, width, height }\np (point) - XxY becomes an object { x, y }\nc, r, n, f (color, regex, named value, font) - string\n```",
           "",
           "leaf values (a single attribute) print no type hint, so a heuristic decides there: true/false become booleans, integers and decimals become numbers, everything else stays a string.",
           "",

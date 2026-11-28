@@ -1,6 +1,6 @@
 # get Usage
 
-We begin in `/home/kine/development` and execute `get` to 
+We begin in `/home/kine/development` and execute `get` to
 get the contents of the current directory
 
 ```console
@@ -66,8 +66,9 @@ We can then open out `$EDITOR` via the `@` argument prefix
 
 ```console
 kine @ WS-VISION :: (git branch main) /home/kine/development/src/lib
-> get @./nested-deep.js 
+> get @./nested-deep.js
 # file opens in vim or your $EDITOR
+```
 
 The `+` prefix turns the file into a live watch instead of a one-shot
 edit: `got` execs into `blitch view` — the inotify-based, colour-coded
@@ -97,4 +98,7 @@ line two
 hello world
 line two
 ```
+
+```
+
 ```

@@ -12,8 +12,7 @@
       {
         "heading": "Keys",
         "content": [
-          "Esc / Ctrl-C / Ctrl-D exit · hjkl + arrows scroll · Ctrl-E/Y vertical",
-          "gg / G motions (count-prefixed: 5j, 42gg, 10G) · / ? search · n/N repeat"
+          "```text\nEsc / Ctrl-C / Ctrl-D exit · hjkl + arrows scroll · Ctrl-E/Y vertical\ngg / G motions (count-prefixed: 5j, 42gg, 10G) · / ? search · n/N repeat\n```"
         ],
         "theme": "open"
       },
@@ -37,6 +36,6 @@
       }
     ]
   },
-  "lastModified": "2026-11-27",
+  "lastModified": "2026-11-28",
   "group": "latest"
 }

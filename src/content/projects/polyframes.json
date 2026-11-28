@@ -3,7 +3,7 @@
   "title": "polyframes",
   "description": "polybar window-list renderer for herbstluftwm: a bunli/bun CLI compiled to a standalone native binary - rofi menus, typed one-shot window rules, and the WM read as typed JSON via herbstutil; the float-register imperatives come from herbctl.",
   "github": "https://github.com/akinevz2/polyframes",
-  "lastModified": "2026-11-03",
+  "lastModified": "2026-11-28",
   "content": {
     "heading": "polyframes - the polybar window-list renderer binary",
     "content": [
@@ -34,14 +34,7 @@
       {
         "heading": "usage - the subcommands",
         "content": [
-          "`tags`, `hidden`, `windows`, `launch` - the rofi menus (script-mode protocol, NUL-separated rows, per-row icons and states)",
-          "`switcher-menu`, `window-menu` - detached menu targets the click actions spawn",
-          "`tile` - closest-empty-frame navigation or split (the frame-tree surgery)",
-          "`center` - decoration-aware centering (`--wid` targets a specific window's own frame)",
-          "`resize` - delta nudges, frame/root deco-flush fills, explicit content rects",
-          "`fit` - constraint pass: shrink oversized, nudge off-screen (monitor or frame target)",
-          "`spawn` - one-shot `herbstclient rule once` spawns with typed flags (`--class`/`--float`/`--center`/`--tag`)",
-          "`bar` - the one-shot renderer line"
+          "```text\ntags, hidden, windows, launch - the rofi menus (script-mode protocol, NUL-separated rows, per-row icons and states)\nswitcher-menu, window-menu - detached menu targets the click actions spawn\ntile - closest-empty-frame navigation or split (the frame-tree surgery)\ncenter - decoration-aware centering (--wid targets a specific window's own frame)\nresize - delta nudges, frame/root deco-flush fills, explicit content rects\nfit - constraint pass: shrink oversized, nudge off-screen (monitor or frame target)\nspawn - one-shot herbstclient rule once spawns with typed flags (--class/--float/--center/--tag)\nbar - the one-shot renderer line\n```"
         ],
         "theme": "open"
       },

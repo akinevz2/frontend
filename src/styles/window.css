@@ -467,7 +467,17 @@ form#form > label {
    * its 1em top margin, but this design system zeroes ul margins
    * (.page > ul / .window-body ul { margin: 0 }), which pulls a list
    * hard against the code block. The gap belongs to pre. */
-  margin: var(--gap-size) 0;
+  /* Code tracks the window's text (98.css pins pre at a fixed 1rem,
+   * LARGER than the body): 0.9em of the window size, with its own airier
+   * line rhythm. Padding is zeroed here — the hljs panel (code.hljs in
+   * highlight.css) owns the inset, so the block is not a black slab
+   * carrying 98.css's 12px/8px AND the panel's 10px/12px at once — while
+   * the block itself keeps a full 1em of its own size above and below,
+   * more than the prose gap, so the panel reads as its own object. */
+  font-size: 0.9em;
+  line-height: 1.5;
+  padding: 0;
+  margin: 1em 0;
   /* Code soft-wraps, but NOT the min-content-destroying way:
    * pre-wrap + overflow-wrap:anywhere on a pre inside a flex column
    * reports the box's min-content width as ~one character, so the
@@ -516,9 +526,12 @@ form#form > label {
 
 /* 98.css pins window text to its Win98 chrome size: .window{font-size:11px}.
    Content windows read like documents — body text follows the root size,
-   the same 1rem the pre blocks above (98.css) already render at. */
+   with its own line rhythm (the browser default is compact); the pre
+   blocks below track this size in em (they no longer render at 98.css's
+   fixed 1rem). */
 .window-body {
-  font-size: 0.78rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
 }
 
 /* xp.css sets very large heading sizes; keep markdown headings readable in content windows. */

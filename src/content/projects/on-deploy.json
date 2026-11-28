@@ -3,7 +3,7 @@
   "title": "on-deploy",
   "description": "the doftiles deployment orchestrator: verifies the WM-stack binaries, installs the missing ones through per-distro deploy scripts, runs the make install assurances (bun, postinstall trust, the herbctl binary), deploys the dependencies, and provisions the session stack from declarative profiles.",
   "github": "https://github.com/akinevz2/on-deploy",
-  "lastModified": "2026-11-05",
+  "lastModified": "2026-11-28",
   "content": {
     "heading": "on-deploy - the deployment orchestrator",
     "content": [
@@ -13,10 +13,7 @@
         "heading": "the repo it walks",
         "content": [
           "the doftiles checkout is a structured deployment scope, declared in four manifests:",
-          "**wm.required** - required binaries, the deployment model and the deploy target",
-          "**stows.required** - the stow packages",
-          "**system.required** - each submodule with its dots-relative paths - the scope of the depends walk",
-          "**services.required** - the unit order",
+          "```text\nwm.required - required binaries, the deployment model and the deploy target\nstows.required - the stow packages\nsystem.required - each submodule with its dots-relative paths - the scope of the depends walk\nservices.required - the unit order\n```",
           "",
           "each stow package owns its own dots/<pkg>/.local/state/depends/<pkg>.makefile (toolchain/build/link/install), and the session runs as systemd user units - on-deploy provisions both."
         ],
@@ -36,14 +33,7 @@
       {
         "heading": "usage - the verbs",
         "content": [
-          "`install` / `check` - the requirement walk; check reports and exits 1 on missing (--json).",
-          "`deploy` - install every missing binary: resolve the package, show the command, confirm (Enter = yes), run it, then re-verify - a binary still missing after its command fails the run. `--yes` for non-interactive runs, `--dry-run` to preview.",
-          "`services` - the service.order (services.required) runner: check/start/stop/restart/status over the systemd user units, --no-block, stow-safe disable.",
-          "`detect-server` - the reachable-X probe (localhost:0.0 style): `--persist-to-systemd` writes DISPLAY into the manager env, `--persist-to-env` writes an rc.d-includable file.",
-          "`toolchain` - the make install assurances: bun through npm when missing, trust of the global bun packages' postinstall scripts, the **herbctl** binary built from the submodule checkout when missing.",
-          "`depends` - the per-package walk over system.required: every listed package runs its depends makefile; `--only` narrows, `--build` for sync+build.",
-          "`snapshot` - collect a machine's pre-existing config into doftiles' defaults/ (a stow-shaped package) before the first deploy overwrites it - the machine's prior state, versioned in git, restorable with one make target.",
-          "`configure` - edit the deploy target and the required-package list from an interactive menu (or `--target`/`--add`/`--remove` flags)."
+          "```text\ninstall / check - the requirement walk; check reports and exits 1 on missing (--json).\ndeploy - install every missing binary: resolve the package, show the command, confirm (Enter = yes), run it, then re-verify - a binary still missing after its command fails the run. --yes for non-interactive runs, --dry-run to preview.\nservices - the service.order (services.required) runner: check/start/stop/restart/status over the systemd user units, --no-block, stow-safe disable.\ndetect-server - the reachable-X probe (localhost:0.0 style): --persist-to-systemd writes DISPLAY into the manager env, --persist-to-env writes an rc.d-includable file.\ntoolchain - the make install assurances: bun through npm when missing, trust of the global bun packages' postinstall scripts, the herbctl binary built from the submodule checkout when missing.\ndepends - the per-package walk over system.required: every listed package runs its depends makefile; --only narrows, --build for sync+build.\nsnapshot - collect a machine's pre-existing config into doftiles' defaults/ (a stow-shaped package) before the first deploy overwrites it - the machine's prior state, versioned in git, restorable with one make target.\nconfigure - edit the deploy target and the required-package list from an interactive menu (or --target/--add/--remove flags).\n```"
         ],
         "theme": "open"
       },
