@@ -173,6 +173,22 @@
   animation: none;
 }
 
+/* The maximize TRAP: position:fixed elements take their containing
+   block from the nearest ancestor with an active transform - a parent
+   experimental window whose wobble is MID-FLIGHT when a child
+   maximizes would hold the newborn .maximized-backdrop in its own
+   coordinate space (the overlay opens INSIDE the parent instead of in
+   the foreground). While a descendant carries a backdrop, experimental
+   windows suspend their wobble entirely: animation:none cancels a
+   running run, the transform reverts the same frame, and the backdrop
+   is born - and stays - in the viewport. */
+.window[data-theme~="experimental"]:has(.maximized-backdrop) {
+  animation: none !important;
+}
+.window[data-theme~="experimental"]:has(.maximized-backdrop) .window-body {
+  animation: none !important;
+}
+
 /* Respect reduced-motion ONLY for the maximized rail's entry glow. The
    wobble itself plays regardless (the slide theme's doctrine here:
    b82cda8 - this environment reports reduced-motion while the user

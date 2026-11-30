@@ -94,6 +94,7 @@ export const buildMusic = (): Section[] => {
     {
       className: "music-profile-uploads",
       heading: "SoundCloud Discography",
+      theme: "open",
       content: [
         // The totals live INSIDE the discography (nested, still
         // open-themed): the page's top-level window is the discography
