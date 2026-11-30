@@ -1,5 +1,5 @@
 import { playLayeredAudio } from "./audio";
-import { onSignal } from "./signals";
+import { dispatchSignal, onSignal } from "./signals";
 import {
   advanceWord,
   blipRollMs,
@@ -129,6 +129,20 @@ const summon = () => {
   a.volume = 1;
   fullTail = true;
   void a.play().catch(() => undefined);
+  // The payoff takes the stage: any MAXIMIZED window steps down
+  // (silent restore — no close sounds fighting the summon audio).
+  // The maximized ladder raises the whole page above body-level
+  // content while a backdrop exists, and the lol-flash is a body-level
+  // layer: summoned from inside a maximized view (the #fuckingclippy
+  // permalink path) the payoff would render buried behind it.
+  for (const shell of [
+    ...document.querySelectorAll<HTMLElement>(
+      ".maximized-backdrop[data-window-id]",
+    ),
+  ].reverse()) {
+    const id = shell.getAttribute("data-window-id");
+    if (id) dispatchSignal("window:dismiss", { id, reveal: false });
+  }
   flashPayoff();
 };
 
