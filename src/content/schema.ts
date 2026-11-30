@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
-export type ThemeName = "experimental" | "centered" | "open" | "funny";
+export type ThemeName =
+  "experimental" | "centered" | "open" | "funny" | "figure";
 
 /** A music/video link rendered as an embedded player (or a plain link). */
 export type Embed = {

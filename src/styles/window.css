@@ -449,6 +449,58 @@ form#form > label {
   height: 100%;
 }
 
+/* ── figure windows (blockquote-that-is-exactly-one-image) ────────── */
+/* The collapsed prompt reads as plain body text — the OK button next
+ * to it carries the affordance; the words stay quiet. */
+.window-body .figure-load-hint {
+  margin: 0.35em 0;
+}
+
+/* The sheet strip the image prints out of: full window width, 3em tall
+ * while loading; the runner is the 1px scanning head that replaces a
+ * spinner (left↔right ping-pong, linear — a scan, not a pulse). */
+.figure-load-strip {
+  position: relative;
+  height: 3em;
+  overflow: hidden;
+  background-color: #000;
+}
+
+.figure-runner {
+  position: absolute;
+  top: calc(50% - 0.75em);
+  left: 0;
+  width: 1px;
+  height: 1.5em;
+  background-color: #0f0;
+  animation: figure-runner 560ms linear infinite alternate;
+}
+
+@keyframes figure-runner {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 1px);
+  }
+}
+
+.figure-print {
+  overflow: hidden;
+}
+
+.figure-print .figure-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figure-runner {
+    display: none;
+  }
+}
+
 /* Font: nothing here. The embed is window content like any other, so
  * every element cascades the same stack the authored posts render in
  * (window-body → site root). A blanket terminal font used to pin Fira

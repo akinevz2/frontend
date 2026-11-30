@@ -1,6 +1,6 @@
 {
   "baselineUrl": "https://akinevz.com/checksums.txt",
-  "generatedAt": "2026-11-28T18:21:06.333Z",
+  "generatedAt": "2026-11-30T16:35:21.860Z",
   "mutablePaths": [
     "blog/",
     "stories/",
@@ -60,6 +60,8 @@
     "blog/archive/sophus-lie/index.html",
     "blog/index.html",
     "blog/random.html",
+    "blog/random/arm-cyberdeck.html",
+    "blog/random/arm-cyberdeck/index.html",
     "blog/random/branch.html",
     "blog/random/branch/index.html",
     "blog/random/cpus.html",
@@ -187,6 +189,67 @@
   "rehashOnly": [],
   "liveMatchCount": 0,
   "liveMatched": [],
-  "softMutableCount": 0,
-  "softMutable": []
+  "softMutableCount": 15,
+  "softMutable": [
+    {
+      "relPath": "images/apple-m1.jpg",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/jetson-orin.jpg",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/lattepanda-alpha.jpg",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/macbook-pro-m1-max.jpg",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/nvidia-dgx-spark.jpg",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/orange-pi-4-pro.webp",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/orange-pi-5-max.png",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/orange-pi-5-ultra.png",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/radxa-cubie-a7a.webp",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/radxa-orion-o6.webp",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/radxa-orion-o6n.webp",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/raspberry-pi-5.png",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/raspberry-pi-zero-2-w.png",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/rock-5b-plus.webp",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/steam-deck.png",
+      "status": "NEW"
+    }
+  ]
 }

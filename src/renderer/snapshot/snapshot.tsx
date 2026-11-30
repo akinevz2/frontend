@@ -13,7 +13,7 @@ import {
   type WindowNode,
 } from "@/window/model";
 import { CLIPPY_LINK } from "@/lib/clippy";
-import { MdBase } from "@/lib/markdown";
+import { MdBase, figureBlockquoteImage } from "@/lib/markdown";
 
 const external = (href: string) => /^https?:\/\//.test(href);
 
@@ -47,6 +47,18 @@ const snapshotMarkdownComponents = {
     IframeHTMLAttributes<HTMLIFrameElement> &
     ExtraProps) {
     return src ? <a {...snapLinkProps(src)}>{title || src}</a> : null;
+  },
+  blockquote({ node, children }) {
+    // The figure-window rule (markdown.tsx), statically: the SEO
+    // snapshot has no window store, so a qualifying blockquote prints
+    // as a plain <figure> — the image is IN the served HTML.
+    const img = figureBlockquoteImage(node);
+    if (!img) return <blockquote>{children}</blockquote>;
+    return (
+      <figure className="md-figure">
+        <img src={img.src} alt={img.alt} />
+      </figure>
+    );
   },
   h1({
     children,

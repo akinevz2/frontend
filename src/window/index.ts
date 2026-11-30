@@ -1,4 +1,5 @@
 export { Window } from "./Window";
+export { FigureImage } from "./FigureImage";
 export { buildWindows, flatten, type WindowNode } from "./model";
 export {
   WindowProvider,

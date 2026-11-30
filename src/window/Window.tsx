@@ -102,6 +102,12 @@ function Body({
           status: <em>{node.status}</em>
         </p>
       )}
+      {/* Figure windows (blockquote-that-is-one-image): the collapsed
+       * body is the load prompt, not empty — OK hands the body over to
+       * FigureImage (children below) for the runner + print. */}
+      {!expanded && hasTheme(node, "figure") && !node.link && (
+        <p className="figure-load-hint">Load image</p>
+      )}
       {showContent && node.children.length > 0 && (
         <Children items={node.children} />
       )}

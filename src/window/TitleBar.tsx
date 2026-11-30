@@ -1,5 +1,6 @@
 import { useSignals } from "@/lib/signals";
 import type { WindowNode } from "./model";
+import { hasTheme } from "./model";
 import { DRAG_HINT } from "./summonDrag";
 
 type Props = {
@@ -85,14 +86,22 @@ export function TitleBar({
         )}
       </div>
       <div className="title-bar-controls">
-        {!summoned && <button aria-label="Minimize" onClick={onMinimize} />}
-        {!summoned && node.depth > 0 && (
+        {/* Figure windows print once and stay printed: no Minimize (the
+         * spec says not minimizable), no Maximize (the OK expansion is
+         * the whole interaction), no ✕ (its inline gesture IS collapse).
+         * The bar carries the image's alt text and nothing else. */}
+        {!summoned && !hasTheme(node, "figure") && (
+          <button aria-label="Minimize" onClick={onMinimize} />
+        )}
+        {!summoned && !hasTheme(node, "figure") && node.depth > 0 && (
           <button
             aria-label={maximized ? "Restore" : "Maximize"}
             onClick={onMaximize}
           />
         )}
-        <button aria-label="Close" onClick={onClose} />
+        {!hasTheme(node, "figure") && (
+          <button aria-label="Close" onClick={onClose} />
+        )}
       </div>
       {summoned && (
         // The movement instructions (§7.4): visually hidden, referenced
