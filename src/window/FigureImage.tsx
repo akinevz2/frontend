@@ -35,7 +35,7 @@ function dialUp(): Array<{ t: number; p: number }> {
   return steps;
 }
 
-type Phase = "loading" | "printing" | "done";
+type Phase = "loading" | "printing" | "done" | "failed";
 
 /** The body of a figure window (the blockquote-that-is-exactly-one-image
  * transform, markdown.tsx). Two stages behind the OK expansion:
@@ -90,6 +90,14 @@ export function FigureImage({ src, alt }: { src: string; alt: string }) {
         return;
       }
       setPhase("printing");
+    };
+    // The probe failing (a 404, or an error page saved as .jpg — the
+    // image never decodes) ends the scan: the sheet announces the miss
+    // instead of running the runner forever. The printed-memory set is
+    // NOT marked — a remount retries honestly.
+    probe.onerror = () => {
+      if (!live) return;
+      setPhase("failed");
     };
     probe.src = src;
     return () => {
