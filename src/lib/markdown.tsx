@@ -114,6 +114,45 @@ export function MdBase({
   );
 }
 
+/** Md's components map, at MODULE level on purpose: a fresh object per
+ * render (the old inline literal) re-renders the whole markdown tree on
+ * every store update, and a re-created subtree resets component state —
+ * the already-printed figure sheets re-ran their runner + print on each
+ * later expansion. Both handlers close over module-level values only
+ * (clippy trigger, figure helpers), so the map is a constant. */
+const mdComponents: Components = {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  a({ href, children: label, node: _node, ...rest }) {
+    if (href === CLIPPY_LINK) {
+      return (
+        <a
+          href={CLIPPY_LINK}
+          onClick={(event) => {
+            event.preventDefault();
+            onClippyTriggerClick();
+          }}
+        >
+          {label}
+        </a>
+      );
+    }
+    if (href?.startsWith("/") && !href.startsWith("//")) {
+      return <Link to={href}>{label}</Link>;
+    }
+    const external = href?.startsWith("http");
+    return (
+      <a href={href} {...(external ? { rel: "noreferrer" } : {})} {...rest}>
+        {label}
+      </a>
+    );
+  },
+  blockquote({ node, children }) {
+    const img = figureBlockquoteImage(node);
+    if (!img) return <blockquote>{children}</blockquote>;
+    return <Window node={figureWindowNode(img)} />;
+  },
+};
+
 export function Md({ children }: Readonly<Props>) {
   return (
     <MdBase
@@ -129,42 +168,7 @@ export function Md({ children }: Readonly<Props>) {
       // survive rehypeSanitize via sanitizeSchema. Must run BEFORE
       // rehypeSanitize so the tokens it emits aren't stripped.
       // The plugin lists live in markdownPlugins above.
-      components={{
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        a({ href, children: label, node: _node, ...rest }) {
-          if (href === CLIPPY_LINK) {
-            return (
-              <a
-                href={CLIPPY_LINK}
-                onClick={(event) => {
-                  event.preventDefault();
-                  onClippyTriggerClick();
-                }}
-              >
-                {label}
-              </a>
-            );
-          }
-          if (href?.startsWith("/") && !href.startsWith("//")) {
-            return <Link to={href}>{label}</Link>;
-          }
-          const external = href?.startsWith("http");
-          return (
-            <a
-              href={href}
-              {...(external ? { rel: "noreferrer" } : {})}
-              {...rest}
-            >
-              {label}
-            </a>
-          );
-        },
-        blockquote({ node, children }) {
-          const img = figureBlockquoteImage(node);
-          if (!img) return <blockquote>{children}</blockquote>;
-          return <Window node={figureWindowNode(img)} />;
-        },
-      }}
+      components={mdComponents}
     >
       {children}
     </MdBase>

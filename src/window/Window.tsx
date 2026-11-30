@@ -240,6 +240,30 @@ export function Window({ node }: { node: WindowNode }) {
       document.removeEventListener("pointerenter", outside, true);
     };
   }, [experimental]);
+  // Figure windows own their reveal: OK prints the sheet, and the page
+  // then aims the fresh print at the top row (scroll-margin-top keeps
+  // the menu bar clear) — expansion grows the document by the image's
+  // full height, and without the aim the reader loses their place
+  // (the scroll-up report). Smooth, once per expansion change. The
+  // expansion expression repeats the `expanded` computation below
+  // (hooks live above the closed/heading early-returns; hooks never
+  // sit behind a conditional return).
+  const figureTheme = hasTheme(node, "figure");
+  const figureExpanded =
+    forcesExpanded(node) ||
+    Boolean(flags.expanded || node.embed) ||
+    maximized ||
+    summoned;
+  useEffect(() => {
+    if (!figureTheme || !figureExpanded || flags.minimized) return;
+    const raf = requestAnimationFrame(() =>
+      windowRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+    return () => cancelAnimationFrame(raf);
+    // deps intentionally narrow: the aim fires on EXPANSION, not on
+    // every flag churn (the exhaustive-deps rule isn't registered in
+    // this eslint config — see the codebase's other effect sites).
+  }, [figureTheme, figureExpanded]);
   const maximizedCtl = useMaximizedController(
     node.id,
     patch,
