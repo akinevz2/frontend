@@ -12,14 +12,22 @@ const escapeHtml = (value) =>
     .replace(/'/g, "&#x27;");
 
 const unescapeHtml = (value) =>
-  value
-    .replace(/&#x27;/g, "'")
-    .replace(/&#39;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&gt;/g, ">")
-    .replace(/&lt;/g, "<")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&");
+  // Single-pass decode (one combined regex — the produced "&"
+  // characters are output, never re-scanned; see the snapshot test's
+  // copy for the CodeQL rationale).
+  value.replace(
+    /&(?:amp|lt|gt|quot|#x27|#39|nbsp);/g,
+    (entity) =>
+      ({
+        "&amp;": "&",
+        "&lt;": "<",
+        "&gt;": ">",
+        "&quot;": '"',
+        "&#x27;": "'",
+        "&#39;": "'",
+        "&nbsp;": " ",
+      })[entity] ?? entity,
+  );
 
 // alert 7: escaped text must round-trip to ITSELF, never double-unescape
 const once = escapeHtml("&lt;");

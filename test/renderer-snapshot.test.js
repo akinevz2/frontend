@@ -27,19 +27,24 @@ const escapeHtml = (value) =>
     .replace(/'/g, "&#x27;");
 
 const unescapeHtml = (value) =>
-  // Reverse of escapeHtml's order: the non-amp entities go first and
-  // &amp; LAST — unescaping &amp; first would eat the escapes of
-  // already-escaped text ("&amp;lt;" is the escaped form of "&lt;",
-  // not of "<") and the second pass would double-unescape it (CodeQL
-  // js/double-escaping).
-  value
-    .replace(/&#x27;/g, "'")
-    .replace(/&#39;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&gt;/g, ">")
-    .replace(/&lt;/g, "<")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&");
+  // Single-pass decode: one combined regex maps every entity at once,
+  // so the "&" characters it produces are output, never re-scanned —
+  // a multi-replace chain cannot be modeled as safe here (CodeQL
+  // js/double-escaping flagged both chains). The pass decodes the
+  // outermost entity per position, the exact reverse of escapeHtml.
+  value.replace(
+    /&(?:amp|lt|gt|quot|#x27|#39|nbsp);/g,
+    (entity) =>
+      ({
+        "&amp;": "&",
+        "&lt;": "<",
+        "&gt;": ">",
+        "&quot;": '"',
+        "&#x27;": "'",
+        "&#39;": "'",
+        "&nbsp;": " ",
+      })[entity] ?? entity,
+  );
 
 const hasMarkdownMarkers = (s) => /[*_`~#\[\]>]|!?\[[^\]]*\]\([^)]*\)/.test(s);
 
