@@ -92,19 +92,25 @@ export const buildMusic = (): Section[] => {
   const favourites = (musicExt as unknown[]).map(favouriteWindow);
   return [
     {
-      className: "music-as-of-uploading",
-      heading: "Discography Total",
-      theme: "open",
-      content: [
-        `Generated: ${new Date(soundcloud.generatedAt).toLocaleString()}`,
-        "This total measures main and alt profiles as of uploading.",
-        tracksTotal(total),
-      ],
-    },
-    {
       className: "music-profile-uploads",
       heading: "SoundCloud Discography",
-      content: PROFILES.map(profileWindow),
+      content: [
+        // The totals live INSIDE the discography (nested, still
+        // open-themed): the page's top-level window is the discography
+        // itself, and OK-ing it reveals the total block above the
+        // profiles.
+        {
+          className: "music-as-of-uploading",
+          heading: "Discography Total",
+          theme: "open",
+          content: [
+            `Generated: ${new Date(soundcloud.generatedAt).toLocaleString()}`,
+            "This total measures main and alt profiles as of uploading.",
+            tracksTotal(total),
+          ],
+        },
+        ...PROFILES.map(profileWindow),
+      ],
     },
     {
       className: "music-favourite-links",
