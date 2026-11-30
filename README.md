@@ -3,6 +3,7 @@
 [![CI/CD Security Pipeline](https://github.com/akinevz2/frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/akinevz2/frontend/actions/workflows/ci.yml)
 [![Security](https://img.shields.io/badge/security-maintained-green.svg)](./SECURITY.md)
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D20.19.2-brightgreen.svg)](https://nodejs.org)
+[![npm](https://img.shields.io/npm/v/website-xp-phone.svg)](https://www.npmjs.com/package/website-xp-phone)
 [![License](<https://img.shields.io/badge/license-GPL--3.0--or--4.x--(no--5%2B)-lightgrey.svg>)](./LICENSE)
 [![Website CI](https://github.com/akinevz2/frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/akinevz2/frontend/actions/workflows/ci.yml)
 
