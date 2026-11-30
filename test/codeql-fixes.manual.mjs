@@ -18,8 +18,8 @@ const unescapeHtml = (value) =>
     .replace(/&quot;/g, '"')
     .replace(/&gt;/g, ">")
     .replace(/&lt;/g, "<")
-    .replace(/&amp;/g, "&")
-    .replace(/&nbsp;/g, " ");
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&");
 
 // alert 7: escaped text must round-trip to ITSELF, never double-unescape
 const once = escapeHtml("&lt;");
