@@ -449,6 +449,27 @@ main.feef69-page a:focus-visible {
   outline: none;
 }
 
+/* The #feef69 fragment flash (lib/feef69Flash): on lit pages carrying
+ * the fragment, every interaction pulses the touched element in the
+ * room's own yellow — one outline pulse per event, ~700ms. */
+.feef69-flash {
+  outline: 3px solid #feef69 !important;
+  outline-offset: 2px;
+  animation: feef69-flash 700ms ease-out;
+}
+
+@keyframes feef69-flash {
+  0%,
+  55% {
+    outline-color: #feef69;
+    background-color: rgba(254, 239, 105, 0.22);
+  }
+  100% {
+    outline-color: transparent;
+    background-color: transparent;
+  }
+}
+
 /* The unhide bubble: shell keeps the .clippy-bubble chrome (incl. its
    outside tail*); the list scrolls inside it. The cap lives on the shell
    so long headings can't push the mascot (or itself) off screen —

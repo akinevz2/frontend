@@ -162,14 +162,27 @@ export function onTabKey(event: KeyboardEvent): void {
   if (event.key !== "Tab") return;
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   if (isTypingTarget(event.target)) return;
-  // The yellow room (App's blank page) carries no menu bar and no
-  // windows: the managed cycle has no stops, so Tab belongs to the
-  // page's own content — the single exit link.
+  // The yellow room: no menu bar, no windows — and native Tab fails
+  // there once ctrl+a has highlighted everything (focus stays on
+  // body; verified headlessly). The cycle extends to the room: aim
+  // its own focusable content — the single exit link — in BOTH
+  // selection states, highlighted or not.
   if (
     !document.querySelector(".menu-bar") &&
     !document.querySelector(".window")
-  )
+  ) {
+    const stops = Array.from(
+      document.querySelectorAll<HTMLElement>("a[href], button, [tabindex]"),
+    ).filter(isStop);
+    const target = event.shiftKey ? stops[stops.length - 1] : stops[0];
+    target?.focus();
+    // WITHOUT this the browser's default Tab runs after the focus: from
+    // the freshly focused link it cycles on to the next stop — and with
+    // no other stop on the page lands back on body, undoing the aim
+    // (verified: synthetic keydowns looked fine, real ones undid it).
+    event.preventDefault();
     return;
+  }
   event.preventDefault();
   focusNextStops(event.shiftKey);
 }

@@ -5,6 +5,7 @@ import { pageRegistry } from "@/pages";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { applyStoredTheme } from "@/lib/theme";
 import { installTabNavigation } from "@/lib/tabNav";
+import { installFeef69Flash } from "@/lib/feef69Flash";
 import { bindNavigate } from "./routerSignals";
 import { Clippy } from "./Clippy";
 import { MenuBar } from "./MenuBar";
@@ -46,7 +47,20 @@ export function App() {
   // Tab navigation: menu items first, then the foreground's visible
   // buttons — maximized windows keep focus inside their backdrop and
   // window decorations are never traversed. See lib/tabNav.
+  // Installed on EVERY page, the yellow room included: native Tab
+  // cannot be trusted there (after ctrl+a highlights the room, the
+  // browser keeps focus on body — verified headlessly), so the managed
+  // cycle owns the room's single exit link in BOTH selection states.
   useEffect(installTabNavigation, []);
+  // The #feef69 fragment flash (lib/feef69Flash): on pages OTHER than
+  // the yellow room, a URL carrying the fragment makes every
+  // interaction pulse the interacted element in #feef69. The yellow
+  // room itself is the excluded origin — the flash is the fragment
+  // leaking INTO the lit pages, not the room flashing at itself.
+  useEffect(() => {
+    if (blank) return;
+    return installFeef69Flash();
+  }, [blank]);
 
   if (blank)
     return (
