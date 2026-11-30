@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
-/** The figure window's test-run print duration (the user-set tempo —
- * the sheet feeds out fast; slow down later once it reads right). */
-const PRINT_MS = 280;
+/** The figure window's print tempo. Started as a 280 ms test run; the
+ * dial-up read wants room to breathe — bands, the stall, the burst all
+ * read better at this pace. One knob for the whole choreography. */
+const PRINT_MS = 1000;
 
 /** Images that have printed this session print again INSTANTLY. Local
  * phase state dies on any remount of the markdown subtree (a parent
