@@ -1,6 +1,7 @@
 {
   "name": "website-xp-phone",
   "version": "3.0.3",
+  "description": "kine's website. hello moto.",
   "license": "GPL-3.0-or-later",
   "author": "Kirill <kine> Nevzorov <akinevz@outlook.com>",
   "type": "module",
