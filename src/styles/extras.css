@@ -121,6 +121,59 @@
   }
 }
 
+/* ── the clippy summon payoff (lib/clippy flashPayoff) ───────────────
+ * /lol.jpg as a screen effect: a transparent sheet pulsing at the page
+ * centre that slowly fades away. Never interactive — the layer never
+ * takes a pointer, so the page keeps being the page underneath. */
+.lol-flash {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2000;
+}
+
+.lol-flash img {
+  max-width: min(70vw, 62vh);
+  max-height: 70vh;
+  opacity: 0;
+  animation: lol-flash 4s ease-out forwards;
+}
+
+@keyframes lol-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  10% {
+    opacity: 0.6;
+    transform: scale(1.1);
+  }
+  18% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.07);
+  }
+  40% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lol-flash {
+    display: none;
+  }
+}
+
 .debug-bar strong {
   font-family: inherit;
 }

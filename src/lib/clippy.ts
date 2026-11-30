@@ -85,6 +85,39 @@ const clearBlip = () => {
   blipTimer = fadeTimer = undefined;
 };
 
+/** The summon payoff: /lol.jpg as a SCREEN EFFECT — no new tab. The
+ * sheet flashes in transparent at the page centre, pulses a couple of
+ * beats, then slowly fades away. The layer never takes a pointer
+ * (pointer-events: none in css), so the page stays interactable the
+ * whole time; the sheet preloads so a cold cache doesn't flash an
+ * empty frame. */
+let payoffPreload: HTMLImageElement | undefined;
+const flashPayoff = () => {
+  const img = (payoffPreload ??= new Image());
+  img.src = PAYOFF_URL;
+  const show = () => {
+    if (document.querySelector(".lol-flash")) return;
+    const layer = document.createElement("div");
+    layer.className = "lol-flash";
+    layer.setAttribute("aria-hidden", "true");
+    const pic = document.createElement("img");
+    pic.src = PAYOFF_URL;
+    pic.alt = "";
+    layer.appendChild(pic);
+    document.body.appendChild(layer);
+    layer.addEventListener("animationend", (event) => {
+      if (event.target === pic) layer.remove();
+    });
+  };
+  if (img.complete && img.naturalWidth > 0) {
+    show();
+    return;
+  }
+  img.onload = () => show();
+  // a missing sheet is just no flash — the summon still stands
+  img.onerror = () => undefined;
+};
+
 const summon = () => {
   clearBlip();
   wordProgress = 0;
@@ -96,7 +129,7 @@ const summon = () => {
   a.volume = 1;
   fullTail = true;
   void a.play().catch(() => undefined);
-  window.open(PAYOFF_URL, "_blank", "noopener,noreferrer");
+  flashPayoff();
 };
 
 /** A tap on the trigger link: a short blip that grows until the audio unlocks Clippy. */
