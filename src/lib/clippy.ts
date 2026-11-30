@@ -132,8 +132,12 @@ const summon = () => {
   flashPayoff();
 };
 
-/** A tap on the trigger link: a short blip that grows until the audio unlocks Clippy. */
+/** A tap on the trigger link: a short blip that grows until the audio unlocks Clippy.
+ * DEAD once the mascot is on screen: the easter egg fires once per
+ * visibility (the session flag persists it), so a re-click — the
+ * /contact trigger link included — replays nothing. */
 export const onClippyTriggerClick = () => {
+  if (state.visible) return;
   clearBlip();
   if (blipStart > 0) activeMs += Date.now() - blipStart;
   if (activeMs >= SUMMON_MS) return summon();
@@ -207,6 +211,10 @@ const isTypingTarget = (target: EventTarget | null) =>
     ["input", "textarea", "select"].includes(target.tagName.toLowerCase()));
 
 const onKeyDown = (event: KeyboardEvent) => {
+  // Keyboard tracking is a TRIGGER: dead while the mascot is on
+  // screen — typing the word again after the summon must not replay
+  // the ramp or re-run the payoff.
+  if (state.visible) return;
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   if (isTypingTarget(event.target)) return;
   const key = event.key.toLowerCase();
