@@ -19,10 +19,13 @@ import { stripTrailingSlashes } from "@/lib/slashes";
  * instead of a dead end. */
 export const BlogDirPage = () => {
   const { pathname } = useLocation();
+  // Trailing-slash landings (the host's redirect) normalize before the
+  // listing lookup: "blogDirListing("<path>/")" resolves nothing.
+  const dirPath = stripTrailingSlashes(pathname);
   const { dispatch } = useSignals();
-  const listing = blogDirListing(pathname);
+  const listing = blogDirListing(dirPath);
   if (!listing) return null;
-  const parent = stripTrailingSlashes(pathname).replace(/\/[^/]*$/, "") || "/";
+  const parent = dirPath.replace(/\/[^/]*$/, "") || "/";
   const parentLists =
     parent === "/blog" ||
     (Boolean(findBlogDir(parent)) && blogDirListed(parent));

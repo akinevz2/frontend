@@ -25,7 +25,11 @@ import { stripTrailingSlashes } from "@/lib/slashes";
  * /blog root keep the plain page behaviour (their parent is the curated
  * blog page, not a directory listing). */
 export const BlogPostPage = () => {
-  const { pathname } = useLocation();
+  // The NORMALIZED pathname: the host's redirect lands browsers on the
+  // trailing-slash form, and the embed fetch addresses files with it
+  // verbatim — "<path>/.md" 404s and the window renders empty.
+  const raw = useLocation().pathname;
+  const pathname = stripTrailingSlashes(raw);
   const { dispatch } = useSignals();
   const content = useMemo(() => {
     const src = decodeURI(pathname);

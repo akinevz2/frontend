@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { PageWindows } from "@/window";
 import { LessonSummon } from "@/window/LessonSummon";
+import { stripTrailingSlashes } from "@/lib/slashes";
 
 /** A lesson page at /learning/<slug> (docs/LEARNING_PLAN.md §8 Phase 2).
  *
@@ -32,8 +33,11 @@ import { LessonSummon } from "@/window/LessonSummon";
  * can never ship (failures are loud at build time). */
 export const LessonPage = () => {
   const { pathname } = useLocation();
+  // Trailing-slash landings (the host's redirect) normalize before the
+  // lesson fetch: "<path>/.md" addresses nothing.
+  const lessonPath = stripTrailingSlashes(pathname);
   const { dispatch } = useSignals();
-  const ext = learningLessonExtension(decodeURI(pathname));
+  const ext = learningLessonExtension(decodeURI(lessonPath));
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [section, setSection] = useState<Section | null>(null);
 
@@ -43,11 +47,11 @@ export const LessonPage = () => {
     setSection(null);
     (async () => {
       try {
-        const response = await fetch(`${pathname}${ext}`);
+        const response = await fetch(`${lessonPath}${ext}`);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         if (ext === ".md") {
           const md = await response.text();
-          return mdLessonSection(stemOf(`${pathname}.md`), md);
+          return mdLessonSection(stemOf(`${lessonPath}.md`), md);
         }
         const text = await response.text();
         const parsed = JSON.parse(text) as Section;
@@ -78,7 +82,7 @@ export const LessonPage = () => {
         const message = error instanceof Error ? error.message : String(error);
         return {
           heading: "lesson unavailable",
-          content: `Failed to load the lesson at ${pathname}: ${message}`,
+          content: `Failed to load the lesson at ${lessonPath}: ${message}`,
         } satisfies Section;
       }
     })().then((result) => {
@@ -87,9 +91,9 @@ export const LessonPage = () => {
     return () => {
       live = false;
     };
-  }, [ext, pathname]);
+  }, [ext, lessonPath]);
 
-  if (!learningLessonExists(decodeURI(pathname))) return null;
+  if (!learningLessonExists(decodeURI(lessonPath))) return null;
   if (!section) return null;
   const themes = section.theme
     ? Array.isArray(section.theme)

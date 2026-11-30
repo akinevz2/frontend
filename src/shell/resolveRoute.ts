@@ -61,7 +61,10 @@ export function resolveRoute(pathname: string): Route {
       const name =
         blogDir.path.split("/").filter(Boolean).pop() ?? blogDir.path;
       return {
-        path: pathname,
+        // The NORMALIZED path: the raw pathname may carry a trailing
+        // slash (a redirect lands browsers on it) — the page components
+        // address their files with it verbatim, and "<path>/.md" 404s.
+        path,
         title: `${name} | blog of kine`,
         description: `${name} — the files in this blog directory.`,
         page: "BlogDirPage",
@@ -78,7 +81,10 @@ export function resolveRoute(pathname: string): Route {
       (!files.includes(`${base}.md`) && !files.includes(`${base}.json`))
     )
       return NOT_FOUND;
-    return blogDocumentRoute(pathname);
+    // The NORMALIZED path: the raw pathname may carry a trailing slash
+    // (a redirect lands browsers on it) — the page component addresses
+    // its files with it verbatim, and "<path>/.md" 404s.
+    return blogDocumentRoute(path);
   }
   const path = normalizePath(pathname);
   // /learning/<slug> addresses a lesson the same way the blog addresses
@@ -89,7 +95,9 @@ export function resolveRoute(pathname: string): Route {
     if (!learningLessonExists(path)) return NOT_FOUND;
     const name = decodeURI(pathname).split("/").pop() ?? pathname;
     return {
-      path: pathname,
+      // The NORMALIZED path — same trailing-slash discipline as the
+      // blog branch above (the lesson page addresses "<path>.md").
+      path,
       title: `${name} | learning of kine`,
       description: `${name} — a lesson from the learning of kine.`,
       page: "LessonPage",
