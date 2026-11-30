@@ -27,13 +27,18 @@ const escapeHtml = (value) =>
     .replace(/'/g, "&#x27;");
 
 const unescapeHtml = (value) =>
+  // Reverse of escapeHtml's order: the non-amp entities go first and
+  // &amp; LAST — unescaping &amp; first would eat the escapes of
+  // already-escaped text ("&amp;lt;" is the escaped form of "&lt;",
+  // not of "<") and the second pass would double-unescape it (CodeQL
+  // js/double-escaping).
   value
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
     .replace(/&#x27;/g, "'")
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&gt;/g, ">")
+    .replace(/&lt;/g, "<")
+    .replace(/&amp;/g, "&")
     .replace(/&nbsp;/g, " ");
 
 const hasMarkdownMarkers = (s) => /[*_`~#\[\]>]|!?\[[^\]]*\]\([^)]*\)/.test(s);
@@ -55,12 +60,27 @@ const words = (s) =>
     ),
   );
 
+/** Tag stripping for the corpus haystack. Single-pass stripping is
+ * incomplete by construction — "<scr<script>ipt>" survives one pass
+ * and can still form "<script>" (CodeQL
+ * js/incomplete-multi-character-sanitization) — so the strip runs
+ * until the value stabilizes. */
+const stripTags = (html, replacement) => {
+  let previous;
+  let current = html;
+  do {
+    previous = current;
+    current = current.replace(/<[^>]*>/g, replacement);
+  } while (current !== previous);
+  return current;
+};
+
 function corpus(html) {
   const raw = unescapeHtml(html);
   // highlighting spans split source tokens across text nodes: keep both
   // a space-joined and a concatenation view of the tag-stripped text
-  const spaced = unescapeHtml(html.replace(/<[^>]+>/g, " "));
-  const joined = unescapeHtml(html.replace(/<[^>]+>/g, ""));
+  const spaced = unescapeHtml(stripTags(html, " "));
+  const joined = unescapeHtml(stripTags(html, ""));
   return `${raw}\n${spaced}\n${joined}`.toLowerCase();
 }
 
