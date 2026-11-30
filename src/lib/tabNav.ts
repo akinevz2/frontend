@@ -162,23 +162,24 @@ export function onTabKey(event: KeyboardEvent): void {
   if (event.key !== "Tab") return;
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   if (isTypingTarget(event.target)) return;
-  // The yellow room: no menu bar, no windows — and native Tab fails
-  // there once ctrl+a has highlighted everything (focus stays on
-  // body; verified headlessly). The cycle extends to the room: aim
+  // The yellow room: the room OVERLAY covers the shell (the menu bar
+  // still exists in the dom, hidden beneath the room), so the room is
+  // detected by the body class, not by missing chrome. Native Tab
+  // fails there once ctrl+a has highlighted everything (focus stays
+  // on body; verified headlessly). The cycle extends to the room: aim
   // its own focusable content — the single exit link — in BOTH
   // selection states, highlighted or not.
-  if (
-    !document.querySelector(".menu-bar") &&
-    !document.querySelector(".window")
-  ) {
+  if (document.body.classList.contains("feef69-page")) {
     const stops = Array.from(
-      document.querySelectorAll<HTMLElement>("a[href], button, [tabindex]"),
+      document.querySelectorAll<HTMLElement>(
+        "main.feef69-page a[href], main.feef69-page button, main.feef69-page [tabindex]",
+      ),
     ).filter(isStop);
     const target = event.shiftKey ? stops[stops.length - 1] : stops[0];
     target?.focus();
     // WITHOUT this the browser's default Tab runs after the focus: from
     // the freshly focused link it cycles on to the next stop — and with
-    // no other stop on the page lands back on body, undoing the aim
+    // no other stop in the room lands back on body, undoing the aim
     // (verified: synthetic keydowns looked fine, real ones undid it).
     event.preventDefault();
     return;

@@ -413,7 +413,13 @@ body.feef69-page {
 }
 
 main.feef69-page {
-  height: 100vh;
+  /* The room is an OVERLAY over the shell (the site never unmounts):
+   * fixed above the menu bar and the maximized ladder, entering and
+   * leaving with fades — navigation to and from the room crossfades
+   * everything, site and room alike. */
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
   background: #feef69;
   /* The yellow room's text is yellow-on-yellow: invisible until
    * selected, and ctrl+a turns the highlight blue. Full-bleed yellow —
@@ -424,6 +430,50 @@ main.feef69-page {
   font-family: "Tahoma", "MS Sans Serif", sans-serif;
   font-size: 18px;
   line-height: 1.5;
+  animation: feef69-enter 700ms ease-out !important;
+}
+
+main.feef69-page.feef69-leaving {
+  animation: feef69-leave 700ms ease-out forwards !important;
+  /* The shell takes over while the room fades out. */
+  pointer-events: none;
+}
+
+@keyframes feef69-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes feef69-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The paragraphs ride the same fade, staggered: the room assembles as
+ * it appears. */
+main.feef69-page p {
+  animation: feef69-enter 900ms ease-out both;
+}
+
+main.feef69-page p:nth-of-type(2) {
+  animation-delay: 150ms;
+}
+
+main.feef69-page p:nth-of-type(3) {
+  animation-delay: 300ms;
+}
+
+/* The body background rides the crossfade too: the class flip (site
+ * <-> room) animates the canvas colour instead of snapping it. */
+body {
+  transition: background-color 700ms ease-out;
+}
+
+/* No mascot in the room — the text says so, and the room means it. */
+body.feef69-page .clippy {
+  display: none;
 }
 
 /* The window-chrome text-colour rule wins on the ELEMENT level with

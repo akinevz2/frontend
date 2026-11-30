@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import { pageRegistry } from "@/pages";
@@ -15,6 +15,8 @@ import { pageArrived } from "@/themes/pageSlide";
 
 /** Hidden page: / with this hash is an empty yellow screen. */
 const FEEF69_HASH = "#feef69";
+/** The crossfade tempo: room enter, room leave, body canvas — one knob. */
+const FEEF69_FADE_MS = 700;
 
 export function App() {
   const { pathname, hash } = useLocation();
@@ -62,9 +64,36 @@ export function App() {
     return installFeef69Flash();
   }, [blank]);
 
-  if (blank)
-    return (
-      <main className="feef69-page">
+  // The room's fade state machine: the room OVERLAYS the shell (the
+  // site never unmounts), entering with a fade-in and leaving with a
+  // fade-out before the overlay unmounts — navigation to and from the
+  // yellow room is a crossfade of everything, not a hard swap.
+  const [roomPhase, setRoomPhase] = useState<"absent" | "shown" | "leaving">(
+    blank ? "shown" : "absent",
+  );
+  useEffect(() => {
+    if (blank) {
+      setRoomPhase("shown");
+      return;
+    }
+    setRoomPhase((phase) => (phase === "shown" ? "leaving" : phase));
+  }, [blank]);
+  useEffect(() => {
+    if (roomPhase !== "leaving") return;
+    const timer = setTimeout(() => setRoomPhase("absent"), FEEF69_FADE_MS);
+    return () => clearTimeout(timer);
+  }, [roomPhase]);
+
+  // The room overlay: fixed over the whole shell (menu bar included);
+  // both the room's jsx and the shell render in every state, so both
+  // navigation directions are pure fades.
+  const room =
+    roomPhase === "absent" ? null : (
+      <main
+        className={
+          "feef69-page" + (roomPhase === "leaving" ? " feef69-leaving" : "")
+        }
+      >
         {/* The yellow room: yellow text on the yellow page — readable
          * only by selecting it (ctrl+a turns the highlight blue), and
          * the single link in the opening sentence is the way back:
@@ -122,6 +151,7 @@ export function App() {
       </main>
       <Clippy />
       <ToastContainer position="bottom-right" />
+      {room}
     </>
   );
 }
