@@ -226,6 +226,14 @@ function SnapshotWindow({
         </p>
       )}
       {node.children.length > 0 && <ChildList items={node.children} />}
+      {node.figure && (
+        // Section figures (model.ts): the printable image is extracted
+        // from the text children — the snapshot renders it statically
+        // so the served HTML keeps seeing the picture.
+        <figure className="md-figure">
+          <img src={node.figure.src} alt={node.figure.alt} />
+        </figure>
+      )}
       {(node.columns ?? []).map((group, column) => (
         <ChildList key={column} items={group} />
       ))}

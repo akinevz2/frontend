@@ -8,6 +8,7 @@ import { BannerView, EmbedView } from "./Embed";
 import { OkButton } from "./OkButton";
 import { MaximizedWindow, useMaximizedController } from "./MaximizedWindow";
 import { ResourceEmbed } from "./ResourceEmbed";
+import { FigureImage } from "./FigureImage";
 import { TitleBar } from "./TitleBar";
 import type { WindowChild, WindowNode } from "./model";
 import { permalinkFor, useWindowStore } from "./state";
@@ -93,7 +94,17 @@ function Body({
   // the "npm package" stub windows).
   const showOk = Boolean(node.link) || (!expanded && !forcesExpanded(node));
   const copyable = Boolean(node.status && node.link?.startsWith("/addons/"));
-  const showContent = expanded || Boolean(node.link);
+  // Section figures (content held exactly one "> ![...]" line): the
+  // section IS the printer. Its text children are the pre-expand
+  // placeholder — shown like a linked window's teaser — and OK prints
+  // the image instead of revealing the text. Markdown-file figure
+  // windows (the "figure" theme) keep their dedicated prompt.
+  const sectionFigure = Boolean(node.figure) && !hasTheme(node, "figure");
+  const showContent = expanded || Boolean(node.link) || sectionFigure;
+  const showHint =
+    !expanded &&
+    !node.link &&
+    (hasTheme(node, "figure") || (sectionFigure && node.children.length === 0));
 
   const content = (
     <>
@@ -102,14 +113,25 @@ function Body({
           status: <em>{node.status}</em>
         </p>
       )}
-      {/* Figure windows (blockquote-that-is-one-image): the collapsed
-       * body is the load prompt, not empty — OK hands the body over to
-       * FigureImage (children below) for the runner + print. */}
-      {!expanded && hasTheme(node, "figure") && !node.link && (
-        <p className="figure-load-hint">Load image</p>
+      {/* The Load image prompt lives in the same ul > li gutter as every
+       * section text — the alignment mismatch the boogie window exposed
+       * is gone because both placeholders are the same DOM shape. */}
+      {showHint && (
+        <ul>
+          <li>
+            <p className="figure-load-hint">Load image</p>
+          </li>
+        </ul>
       )}
-      {showContent && node.children.length > 0 && (
-        <Children items={node.children} />
+      {expanded && node.figure ? (
+        <ul>
+          <li>
+            <FigureImage src={node.figure.src} alt={node.figure.alt} />
+          </li>
+        </ul>
+      ) : (
+        showContent &&
+        node.children.length > 0 && <Children items={node.children} />
       )}
       {showContent && node.columns && node.columns.length > 0 && (
         <div
@@ -249,13 +271,15 @@ export function Window({ node }: { node: WindowNode }) {
   // (hooks live above the closed/heading early-returns; hooks never
   // sit behind a conditional return).
   const figureTheme = hasTheme(node, "figure");
+  const sectionFigure = Boolean(node.figure) && !figureTheme;
+  const figureAim = figureTheme || sectionFigure;
   const figureExpanded =
     forcesExpanded(node) ||
     Boolean(flags.expanded || node.embed) ||
     maximized ||
     summoned;
   useEffect(() => {
-    if (!figureTheme || !figureExpanded || flags.minimized) return;
+    if (!figureAim || !figureExpanded || flags.minimized) return;
     const raf = requestAnimationFrame(() =>
       windowRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
     );
@@ -263,7 +287,7 @@ export function Window({ node }: { node: WindowNode }) {
     // deps intentionally narrow: the aim fires on EXPANSION, not on
     // every flag churn (the exhaustive-deps rule isn't registered in
     // this eslint config — see the codebase's other effect sites).
-  }, [figureTheme, figureExpanded]);
+  }, [figureAim, figureExpanded]);
   const maximizedCtl = useMaximizedController(
     node.id,
     patch,

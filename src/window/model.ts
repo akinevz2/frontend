@@ -24,6 +24,12 @@ export type WindowNode = {
    * on the window element (docs/LEARNING_PLAN.md §5). */
   kind?: LessonKind | undefined;
   embed?: string | undefined;
+  /** Section figure: the content carried exactly one "> ![alt](src)"
+   * line, so the SECTION is the printer — expansion renders the image
+   * (FigureImage) instead of revealing the text children. Sections
+   * with two or more figure lines keep nested figure windows instead
+   * (one OK press prints one sheet). */
+  figure?: { src: string; alt: string } | undefined;
   status?: string | undefined;
   copyText?: string | undefined;
   children: WindowChild[];
@@ -54,23 +60,33 @@ function isEmbed(item: Section | Embed): item is Embed {
 function buildNode(section: Section, id: string, depth: number): WindowNode {
   const children: WindowChild[] = [];
   let sectionCount = 0;
+  // Section figures: a "> ![alt](src)" line is PRINTABLE content, not
+  // display text. Exactly one such line promotes the whole section to a
+  // printer (the section reveals its prose pre-expand and prints on OK,
+  // with no nested figure window); two or more keep the nested windows
+  // (an OK press prints one sheet — addons/configs mount several).
+  const figureItems = toItems(section.content).filter(
+    (item): item is string =>
+      typeof item === "string" && /^\s*>\s*!\[[^\]]*\]\([^)]+\)\s*$/.test(item),
+  );
+  const nodeFigure =
+    figureItems.length === 1
+      ? (/^\s*>\s*!\[([^\]]*)\]\(([^)]+)\)\s*$/.exec(figureItems[0]!) ?? null)
+      : null;
   for (const item of toItems(section.content)) {
     if (typeof item === "string") {
-      // Figure blockquotes (the "> ![alt](src)" printer form) never
-      // merge: a text child renders as ONE markdown document, and two
-      // figure blockquotes joined by the hard-break separator become a
-      // single blockquote carrying two images — which fails the
-      // exactly-one-image figure test. A figure line starts a fresh
-      // text child, and any string after a figure line starts one too.
-      const figureLine = (line: string) => /^\s*>\s*!\[/.test(line);
-      const last = children[children.length - 1];
-      const lastIsFigure =
-        last?.kind === "text" && figureLine(last.lines.at(-1) ?? "");
-      if (last?.kind === "text" && !lastIsFigure && !figureLine(item)) {
-        last.lines.push(item);
-      } else {
-        children.push({ kind: "text", lines: [item] });
+      // The sole figure line is the section's printable content — kept
+      // out of the text children entirely (it never renders as text).
+      if (
+        nodeFigure &&
+        /^\s*>\s*!\[[^\]]*\]\([^)]+\)\s*$/.test(item) &&
+        item.trim() === figureItems[0]!.trim()
+      ) {
+        continue;
       }
+      const last = children[children.length - 1];
+      if (last?.kind === "text") last.lines.push(item);
+      else children.push({ kind: "text", lines: [item] });
     } else if (isValidElement(item)) {
       children.push({ kind: "element", element: item });
     } else if ("banner" in item) {
@@ -174,6 +190,9 @@ function buildNode(section: Section, id: string, depth: number): WindowNode {
     className: section.className,
     kind: section.kind,
     embed: section.embed,
+    ...(nodeFigure
+      ? { figure: { src: nodeFigure[2]!, alt: nodeFigure[1]! } }
+      : {}),
     status: section.status,
     copyText: section.text,
     // A column section's content lives ONLY in the grid (as the centre
