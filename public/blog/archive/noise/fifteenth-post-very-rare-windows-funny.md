@@ -5,4 +5,4 @@ upper shelf, the
 pans don't go on
 bottom one
 ## what are you doing up there??
-![floating](/images/Screenshot%202026-07-23%20074101.png)
+> ![floating](/images/Screenshot%202026-07-23%20074101.png)

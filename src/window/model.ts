@@ -56,9 +56,21 @@ function buildNode(section: Section, id: string, depth: number): WindowNode {
   let sectionCount = 0;
   for (const item of toItems(section.content)) {
     if (typeof item === "string") {
+      // Figure blockquotes (the "> ![alt](src)" printer form) never
+      // merge: a text child renders as ONE markdown document, and two
+      // figure blockquotes joined by the hard-break separator become a
+      // single blockquote carrying two images — which fails the
+      // exactly-one-image figure test. A figure line starts a fresh
+      // text child, and any string after a figure line starts one too.
+      const figureLine = (line: string) => /^\s*>\s*!\[/.test(line);
       const last = children[children.length - 1];
-      if (last?.kind === "text") last.lines.push(item);
-      else children.push({ kind: "text", lines: [item] });
+      const lastIsFigure =
+        last?.kind === "text" && figureLine(last.lines.at(-1) ?? "");
+      if (last?.kind === "text" && !lastIsFigure && !figureLine(item)) {
+        last.lines.push(item);
+      } else {
+        children.push({ kind: "text", lines: [item] });
+      }
     } else if (isValidElement(item)) {
       children.push({ kind: "element", element: item });
     } else if ("banner" in item) {

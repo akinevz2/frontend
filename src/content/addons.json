@@ -98,8 +98,8 @@
     {
       "heading": "addons list",
       "content": [
-        "![addons1](/images/addons11.png)",
-        "![addons1](/images/addons12.png)",
+        "> ![addons1](/images/addons11.png)",
+        "> ![addons1](/images/addons12.png)",
         {
           "include": "/characters.json"
         }
