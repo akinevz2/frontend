@@ -55,7 +55,10 @@ export function MenuBar() {
                     // this link would normally do never reloads it).
                     "reload-path"
                   : href === "/"
-                    ? "true"
+                    ? // Dropping Clippy on home ships the mascot to the
+                      // host's own homepage — the site runs on Render,
+                      // so that's where "home" truly is.
+                      "render"
                     : undefined
               }
             >

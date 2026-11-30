@@ -172,6 +172,12 @@ export function Clippy() {
         );
         return;
       }
+      if (target?.dataset.clippyDropTarget === "render") {
+        suppressClick.current = true;
+        // Home is where the host is: the site lives on render.com.
+        window.location.assign("https://render.com");
+        return;
+      }
       // Otherwise bob into the nearest of the four screen corners.
       suppressClick.current = true;
       snapToNearest(rect, el);
