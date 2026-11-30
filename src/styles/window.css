@@ -449,11 +449,12 @@ form#form > label {
   height: 100%;
 }
 
-.resource-embed-scroll,
-.resource-embed-scroll * {
-  font-family: "Fira Code", "Courier New", Courier, monospace !important;
-}
-
+/* Font: nothing here. The embed is window content like any other, so
+ * every element cascades the same stack the authored posts render in
+ * (window-body → site root). A blanket terminal font used to pin Fira
+ * Code onto headings and prose alike — the debug-printout look that
+ * outlived its rename; pre/code keep their monospace from the global
+ * window rules, as everywhere else on the site. */
 .resource-embed-scroll pre,
 .resource-embed-scroll code {
   max-width: 100%;
