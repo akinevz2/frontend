@@ -48,7 +48,16 @@ export function MenuBar() {
               to={href}
               role="menuitem"
               data-key={label[0]?.toLowerCase()}
-              data-clippy-drop-target={href === "/" ? "true" : undefined}
+              data-clippy-drop-target={
+                href === "/projects"
+                  ? // Dropping Clippy on Projects reboots the page: a full
+                    // document load of the CURRENT path (the SPA navigation
+                    // this link would normally do never reloads it).
+                    "reload-path"
+                  : href === "/"
+                    ? "true"
+                    : undefined
+              }
             >
               <span className="menu-underline">{label[0]}</span>
               {label.slice(1)}

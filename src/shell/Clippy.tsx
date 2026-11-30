@@ -42,6 +42,8 @@ export function Clippy() {
   } | null>(null);
   /** Swallowed so a drag release doesn't also fire the click action. */
   const suppressClick = useRef(false);
+  /** The menu-bar drop target currently under the dragged mascot. */
+  const armed = useRef<HTMLElement | null>(null);
   const [corner, setCorner] = useState<Corner>("br");
   /** True while the arrival bob (rise + fade) plays. */
   const [arriving, setArriving] = useState(false);
@@ -78,6 +80,27 @@ export function Clippy() {
       cy: event.clientY,
       moved: false,
     };
+  };
+
+  /** Swallows the previous armed state and highlights the new one. */
+  const setArmed = (next: HTMLElement | null) => {
+    if (armed.current === next) return;
+    armed.current?.classList.remove("clippy-drop-active");
+    next?.classList.add("clippy-drop-active");
+    armed.current = next;
+  };
+
+  /** The menu-bar item with a drop-target action under the pointer, or
+   * null. elementsFromPoint (plural): the captured clippy image sits on
+   * top of the stack over the menu item — the search walks PAST it to
+   * the link underneath. */
+  const dropTargetAt = (x: number, y: number): HTMLElement | null => {
+    for (const el of document.elementsFromPoint(x, y)) {
+      if (!(el instanceof HTMLElement)) continue;
+      const target = el.closest<HTMLElement>("[data-clippy-drop-target]");
+      if (target) return target;
+    }
+    return null;
   };
 
   const follow = (event: React.PointerEvent<HTMLImageElement>) => {
@@ -121,17 +144,32 @@ export function Clippy() {
     );
     el.style.left = `${clampedX}px`;
     el.style.top = `${clampedY}px`;
+    // While dragged, arm the menu-bar drop target under the pointer —
+    // the highlight is the "you can let go here" affordance.
+    setArmed(dropTargetAt(event.clientX, event.clientY));
   };
 
-  const release = () => {
+  const release = (event?: React.PointerEvent<HTMLImageElement>) => {
     const dragState = drag.current;
     const el = containerRef.current;
+    const target = event ? dropTargetAt(event.clientX, event.clientY) : null;
+    setArmed(null);
     if (!dragState || !el) return;
     drag.current = null;
     const rect = el.getBoundingClientRect();
 
     if (dragState.moved) {
-      // Drag release: bob into the nearest of the four screen corners.
+      // Drag release: a drop-target menu item WINS over the corner snap.
+      // reload-path = the reboot gag — a full document load of the
+      // CURRENT page path (the SPA never reloads it on its own).
+      if (target?.dataset.clippyDropTarget === "reload-path") {
+        suppressClick.current = true;
+        window.location.assign(
+          `${window.location.origin}${window.location.pathname}`,
+        );
+        return;
+      }
+      // Otherwise bob into the nearest of the four screen corners.
       suppressClick.current = true;
       snapToNearest(rect, el);
       arrive();
