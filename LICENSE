@@ -11,6 +11,10 @@ version numbered below 5. Versions numbered 5 or higher are NOT
 authorized for this work; the license text below is version 3,
 verbatim and unmodified.
 
+Machine-readable metadata (package.json, lockfiles, badges) carries
+the standard SPDX token `GPL-3.0-or-later` for tooling compatibility;
+the binding version-range offer for this work is the one stated here.
+
 Distribution exception — third-party images: the product/press photos
 under public/images/ that were sourced from their manufacturers retain
 their owners' copyright and are not covered by this offer. Each file's

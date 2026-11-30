@@ -1,7 +1,7 @@
 {
   "name": "website-xp-phone",
   "version": "3.0.1",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "GPL-3.0-or-later",
   "author": "Kirill <kine> Nevzorov <akinevz@outlook.com>",
   "type": "module",
   "packageManager": "npm@10.8.2",
