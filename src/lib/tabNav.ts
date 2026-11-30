@@ -162,6 +162,14 @@ export function onTabKey(event: KeyboardEvent): void {
   if (event.key !== "Tab") return;
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   if (isTypingTarget(event.target)) return;
+  // The yellow room (App's blank page) carries no menu bar and no
+  // windows: the managed cycle has no stops, so Tab belongs to the
+  // page's own content — the single exit link.
+  if (
+    !document.querySelector(".menu-bar") &&
+    !document.querySelector(".window")
+  )
+    return;
   event.preventDefault();
   focusNextStops(event.shiftKey);
 }

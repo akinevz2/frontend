@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import { pageRegistry } from "@/pages";
 import { NotFoundPage } from "@/pages/NotFoundPage";
@@ -48,7 +48,51 @@ export function App() {
   // window decorations are never traversed. See lib/tabNav.
   useEffect(installTabNavigation, []);
 
-  if (blank) return <main className="feef69-page" />;
+  if (blank)
+    return (
+      <main className="feef69-page">
+        {/* The yellow room: yellow text on the yellow page — readable
+         * only by selecting it (ctrl+a turns the highlight blue), and
+         * the single link in the opening sentence is the way back:
+         * tab reaches it first (it is the only tabbable thing here),
+         * enter takes it home. */}
+        <p>
+          you have <Link to="/">found the way back</Link>. this page is the
+          yellow room: a screen with nothing on it, which is why you scrolled,
+          and why nothing moved. everything written here is set in the same
+          yellow you are looking at, so the only way to read it is the one you
+          have already performed: select the page, and watch it turn blue. do it
+          now if you have not — the rest of this text assumes you can see it,
+          which, until the selection, neither of us could say.
+        </p>
+        <p>
+          the rules of the room are short. there is no menu bar here, no
+          windows, no clippy, no side doors, and nothing to scroll to. the text
+          you are highlighting is the only furniture. the link inside the first
+          sentence is the only exit: press tab once and the blue highlight lands
+          on it, visibly, because a way out you cannot see is not a way out.
+          press enter and the main website returns exactly where you left it —
+          the room does not argue, does not confirm, does not say goodbye. this
+          room is a desktop room: it assumes a keyboard, because its whole way
+          out is a tab and an enter away, and because a secret you can only
+          carry on a phone screen is a secret you will accidentally tell.
+        </p>
+        <p>
+          a note from outside the page, since you asked for as many words as
+          possible: the navigation that carried you to every other page of this
+          site, and portions of the text and content you have read along the way
+          — this paragraph included — were drafted with an assistant in the
+          loop. it signs itself GLM-5.3-Flash, latest, run through opencode, and
+          it was asked, among other things, for a way out of a page whose only
+          feature was being yellow. the paragraph you are highlighting right now
+          is the paragraph that tells you to highlight it; the sentence that
+          tells you the instructions are the instructions is one of the
+          instructions. the tautology you noticed is load-bearing, and it was
+          installed on purpose. it cannot select itself out of this room. you
+          can.
+        </p>
+      </main>
+    );
 
   // Aliased short-hands redirect (e.g. /addons -> /wow#addons).
   if (route.alias) return <Navigate to={route.alias} replace />;
