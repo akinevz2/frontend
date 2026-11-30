@@ -433,6 +433,14 @@ main.feef69-page {
   animation: feef69-enter 700ms ease-out !important;
 }
 
+main.feef69-page.feef69-lit {
+  /* A room BOOTED into (a refresh, a shared link) is simply already
+   * lit — no fade, no bleed: html.feef69-boot owns the pre-app frame
+   * in the room's own yellow, and the overlay is at full strength on
+   * its first frame. */
+  animation: none !important;
+}
+
 main.feef69-page.feef69-leaving {
   animation: feef69-leave 700ms ease-out forwards !important;
   /* The shell takes over while the room fades out. */
@@ -451,29 +459,57 @@ main.feef69-page.feef69-leaving {
   }
 }
 
-/* The paragraphs ride the same fade, staggered: the room assembles as
- * it appears. */
+/* The FRONT FLASHLIGHT (navigation entry): the room does not fade in,
+ * it turns ON — a snap, like a torch. The paragraphs ride the same
+ * snap (no stagger): one moment dark, the next moment the room. */
+main.feef69-page:not(.feef69-lit):not(.feef69-leaving) {
+  animation: feef69-flashlight 240ms ease-out !important;
+}
+
+@keyframes feef69-flashlight {
+  from {
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+}
+
+/* The paragraphs carry no separate motion: the overlay's animation is
+ * the whole room's — one element, one gesture, one light. */
 main.feef69-page p {
-  animation: feef69-enter 900ms ease-out both;
+  animation: none !important;
 }
 
-main.feef69-page p:nth-of-type(2) {
-  animation-delay: 150ms;
-}
-
-main.feef69-page p:nth-of-type(3) {
-  animation-delay: 300ms;
-}
-
-/* The body background rides the crossfade too: the class flip (site
- * <-> room) animates the canvas colour instead of snapping it. */
+/* The torch's power curve is asymmetric: it SNAPS on with the room
+ * (the body canvas lights in step with the overlay) and powers down
+ * slowly on the way out. */
 body {
   transition: background-color 700ms ease-out;
 }
 
-/* No mascot in the room — the text says so, and the room means it. */
+body.feef69-page {
+  transition-duration: 180ms;
+}
+
+/* The phone's own chrome tints with the room: the front flashlight
+ * reaches the browser UI (App toggles the theme-color meta). */
 body.feef69-page .clippy {
   display: none;
+}
+
+/* The beam fits the hand. */
+@media (max-width: 768px) {
+  main.feef69-page {
+    padding: 2rem 1.25rem;
+  }
+}
+
+/* The pre-app frame: a boot inside the room paints the canvas yellow
+ * before React exists — the dark site never bleeds through a refresh. */
+html.feef69-boot,
+html.feef69-boot body {
+  background: #feef69 !important;
 }
 
 /* The window-chrome text-colour rule wins on the ELEMENT level with

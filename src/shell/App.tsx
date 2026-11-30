@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import { pageRegistry } from "@/pages";
@@ -71,12 +71,36 @@ export function App() {
   const [roomPhase, setRoomPhase] = useState<"absent" | "shown" | "leaving">(
     blank ? "shown" : "absent",
   );
+  // HOW the room was reached: navigation plays the FRONT FLASHLIGHT
+  // (the overlay snaps on); a boot inside the room (refresh, shared
+  // link) is simply already lit — html.feef69-boot painted the canvas
+  // before the app ever ran, so there is nothing to fade from.
+  const [enteredViaNav, setEnteredViaNav] = useState(false);
+  const prevBlank = useRef(blank);
   useEffect(() => {
     if (blank) {
+      setEnteredViaNav(!prevBlank.current);
       setRoomPhase("shown");
-      return;
+    } else {
+      setRoomPhase((phase) => (phase === "shown" ? "leaving" : phase));
     }
-    setRoomPhase((phase) => (phase === "shown" ? "leaving" : phase));
+    prevBlank.current = blank;
+    // The pre-React paint class (index.html's inline check) stays in
+    // step: home-only, dropped the moment the room is left.
+    document.documentElement.classList.toggle("feef69-boot", blank);
+  }, [blank]);
+  // The phone's own chrome tints with the room: the front flashlight
+  // reaches the browser UI.
+  useEffect(() => {
+    let meta = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"]',
+    );
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.appendChild(meta);
+    }
+    meta.content = blank ? "#feef69" : "#000000";
   }, [blank]);
   useEffect(() => {
     if (roomPhase !== "leaving") return;
@@ -90,9 +114,13 @@ export function App() {
   const room =
     roomPhase === "absent" ? null : (
       <main
-        className={
-          "feef69-page" + (roomPhase === "leaving" ? " feef69-leaving" : "")
-        }
+        className={[
+          "feef69-page",
+          roomPhase === "leaving" ? "feef69-leaving" : "",
+          blank && !enteredViaNav ? "feef69-lit" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
       >
         {/* The yellow room: yellow text on the yellow page — readable
          * only by selecting it (ctrl+a turns the highlight blue), and

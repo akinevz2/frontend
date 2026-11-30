@@ -2,6 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      /* The yellow room boots in the light: a fresh load of /#feef69
+       * must never paint the dark canvas behind it — the room overlay
+       * only mounts after the app boots, and this inline check runs
+       * BEFORE first paint. Home-only: lit pages carrying the fragment
+       * keep their own canvas (the fragment flash owns them). */
+      if (
+        location.pathname === "/" &&
+        location.hash.toLowerCase() === "#feef69"
+      ) {
+        document.documentElement.classList.add("feef69-boot");
+      }
+    </script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=10.0, user-scalable=yes"
