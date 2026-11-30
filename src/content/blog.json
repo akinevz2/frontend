@@ -83,9 +83,11 @@
     },
     {
       "heading": "booger boogie intermission",
-      "content": "idle your mouse with me",
-      "theme": "experimental",
-      "link": "/images/booger_Boogie%20Long.gif"
+      "content": [
+        "idle your mouse with me",
+        "> ![booger boogie intermission](/images/booger_Boogie%20Long.gif)"
+      ],
+      "theme": "experimental"
     },
     {
       "heading": "friend spotlight",
