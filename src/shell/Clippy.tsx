@@ -164,8 +164,11 @@ export function Clippy() {
       // CURRENT page path (the SPA never reloads it on its own).
       if (target?.dataset.clippyDropTarget === "reload-path") {
         suppressClick.current = true;
+        // The reboot aims at THE PREVIEW BOX — always localhost:8086,
+        // never the site's own origin: the gag is "Clippy reboots the
+        // page into the dev preview", wherever you dropped him from.
         window.location.assign(
-          `${window.location.origin}${window.location.pathname}`,
+          `http://localhost:8086${window.location.pathname}`,
         );
         return;
       }
