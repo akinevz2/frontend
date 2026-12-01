@@ -149,3 +149,20 @@ pre code.hljs .hljs-punctuation,
 pre .hljs .hljs-punctuation {
   color: #fff !important;
 }
+
+/* The CATCH-ALL for every span the palette does not colour: token classes
+ * that highlight.js emits outside the palette above (hljs-property from
+ * `ctx.location.project.canonical`, the hljs-function wrapper, params,
+ * operator, subst…) arrived as bare spans to the site-wide black rule and
+ * vanished on the black panel — the punctuation fix caught only unclassed
+ * spans, so the next unpalette'd class just reopened the bug. Instead of
+ * enumerating classes one report at a time, every remaining panel span
+ * fell back to a bright #888888 gray on black. The :where() wrapper zeroes
+ * the selector's class weight (the whole selector is two bare elements,
+ * (0,0,2)), so it loses to BOTH the palette tokens (any class, (0,1,0)+)
+ * and the white rules above — it only catches spans nothing else colours,
+ * and at (0,0,2) it beats window.css's bare `span` (0,0,1) with no
+ * dependency on stylesheet import order. */
+pre :where(code.hljs, .hljs) span {
+  color: #888888 !important;
+}
