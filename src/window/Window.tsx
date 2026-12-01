@@ -379,6 +379,12 @@ export function Window({ node }: { node: WindowNode }) {
 
   if (flags.closed) return null;
 
+  // The clippy-hint dedup: a triggered hint renders NO flow window —
+  // un-summoned it is the void its trigger summons from; the summon
+  // mounts it floating and dismissal returns it here. A maximized
+  // landing naming the hint still renders (a permalink is a door).
+  if (node.summonOnly && !summoned && !maximized) return null;
+
   // Windows without a heading are plain groups of content, not windows.
   if (!node.heading && !node.embed) {
     return <Body node={node} expanded />;
@@ -435,9 +441,11 @@ export function Window({ node }: { node: WindowNode }) {
 
   const close = () => {
     // A summoned hint's ✕ DISMISSES the summon (§7.2): the hint returns
-    // to its in-place rendering and focus goes back to the trigger
-    // link. It never parks, never plays the close sounds, and never
-    // touches the Clippy easter egg's park flow.
+    // where it came from — the flow rendering for plain hints, the
+    // summon-only void (the trigger re-summons it) for clippy-triggered
+    // ones — and focus goes back to the trigger link. It never parks,
+    // never plays the close sounds, and never touches the Clippy
+    // easter egg's park flow.
     if (summoned) {
       patch(node.id, { summoned: false, silentSummon: false });
       refocusTrigger(node.id);

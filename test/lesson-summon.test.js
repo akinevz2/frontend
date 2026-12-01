@@ -136,14 +136,16 @@ test("trigger click opens the prompt; OK summons; Escape dismisses", async () =>
     assert.ok(false, `timed out waiting for ${what}`);
   };
   root.render(h(SignalProvider, null, h(Harness)));
-  const hintWindow = await waitFor("the hint window", () =>
-    container.querySelector('.window[data-kind="hint"]'),
-  );
-  assert.equal(hintWindow.classList.contains("summoned"), false);
-
-  // The trigger click: intercepted, no navigation.
+  // The clippy-hint dedup: the lesson's prose TRIGGERS this hint, so it
+  // renders NO always-present revealable — before any trigger click the
+  // flow holds the trigger link and no hint window at all.
   const trigger = await waitFor("the trigger link", () =>
     container.querySelector('a[href="#my-hint"]'),
+  );
+  assert.equal(
+    container.querySelector('.window[data-kind="hint"]'),
+    null,
+    "no always-present revealable duplicate of the triggered hint",
   );
   trigger.dispatchEvent(
     new dom.window.MouseEvent("click", {
@@ -175,28 +177,33 @@ test("trigger click opens the prompt; OK summons; Escape dismisses", async () =>
     "the dialogue names the hint heading",
   );
 
-  // OK: the hint summons — same window node, now floating (summoned).
+  // OK: the hint summons — it mounts floating (summoned), having held
+  // no flow presence before the click.
   const ok = [...dialog.querySelectorAll("button")].find(
     (b) => b.textContent === "OK",
   );
   ok.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
-  await waitFor("the summon", () => hintWindow.classList.contains("summoned"));
+  const hintWindow = await waitFor("the summoned hint", () =>
+    container.querySelector('.window[data-kind="hint"].summoned'),
+  );
   assert.ok(
     hintWindow.getAttribute("aria-labelledby"),
     "labelled by its title",
   );
   // Deterministic entrance (§7.2 revised): the rest is the page
   // CENTRE, the start is offscreen BELOW (orthogonal — no mouse in
-  // jsdom), and the same on every re-summon.
+  // jsdom), and the same on every re-summon. The summon measures the
+  // hint BEFORE it mounts (it held no flow element to measure), so the
+  // geometry rides the 320×200 fallback rect.
   const center = (inner, size) => (inner - size) / 2;
   assert.equal(
     Number.parseFloat(hintWindow.style.getPropertyValue("--dx")),
-    center(1024, 200),
+    center(1024, 320),
     "rest x = centre of the page",
   );
   assert.equal(
     Number.parseFloat(hintWindow.style.getPropertyValue("--dy")),
-    center(768, 100),
+    center(768, 200),
     "rest y = centre of the page",
   );
   assert.equal(
@@ -206,7 +213,7 @@ test("trigger click opens the prompt; OK summons; Escape dismisses", async () =>
   );
   assert.equal(
     Number.parseFloat(hintWindow.style.getPropertyValue("--sy")),
-    768 - center(768, 100),
+    768 - center(768, 200),
     "starts offscreen below the viewport",
   );
   await waitFor("the persisted summon", () =>
@@ -215,14 +222,13 @@ test("trigger click opens the prompt; OK summons; Escape dismisses", async () =>
       ?.includes("my-hint"),
   );
 
-  // Escape: dismiss, focus returns, storage cleared.
+  // Escape: dismiss, focus returns, storage cleared. The dismissed
+  // summon-only hint UNMOUNTS (back to the void its trigger summons
+  // from) — detachment is the dismissal probe.
   dom.window.document.dispatchEvent(
     new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
   );
-  await waitFor(
-    "the dismissal",
-    () => hintWindow.classList.contains("summoned") === false,
-  );
+  await waitFor("the dismissal", () => !hintWindow.isConnected);
   await waitFor("the persisted dismissal", () => {
     try {
       const stored = JSON.parse(
@@ -236,7 +242,7 @@ test("trigger click opens the prompt; OK summons; Escape dismisses", async () =>
 
   // Dismiss → re-summon lands at the SAME deterministic centre — the
   // unpleasant wander is gone. (React re-creates the trigger anchor's
-  // node across the cycle — re-query it.)
+  // node across the cycle — re-query it; the hint remounts fresh too.)
   const trigger2 = container.querySelector('a[href="#my-hint"]');
   trigger2.dispatchEvent(
     new dom.window.MouseEvent("click", {
@@ -252,12 +258,12 @@ test("trigger click opens the prompt; OK summons; Escape dismisses", async () =>
     (b) => b.textContent === "OK",
   );
   ok2.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
-  await waitFor("the re-summon", () =>
-    hintWindow.classList.contains("summoned"),
+  const hintWindow2 = await waitFor("the re-summon", () =>
+    container.querySelector('.window[data-kind="hint"].summoned'),
   );
   assert.equal(
-    Number.parseFloat(hintWindow.style.getPropertyValue("--dx")),
-    center(1024, 200),
+    Number.parseFloat(hintWindow2.style.getPropertyValue("--dx")),
+    center(1024, 320),
     "re-summon rests centred again",
   );
 
@@ -277,9 +283,6 @@ test("arrow keys on the focused title bar move the summoned window through the s
     assert.ok(false, `timed out waiting for ${what}`);
   };
   root.render(h(SignalProvider, null, h(Harness)));
-  const hintWindow = await waitFor("the hint window", () =>
-    container.querySelector('.window[data-kind="hint"]'),
-  );
   const trigger = await waitFor("the trigger link", () =>
     container.querySelector('a[href="#my-hint"]'),
   );
@@ -303,7 +306,9 @@ test("arrow keys on the focused title bar move the summoned window through the s
     (b) => b.textContent === "OK",
   );
   ok.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
-  await waitFor("the summon", () => hintWindow.classList.contains("summoned"));
+  const hintWindow = await waitFor("the summoned hint", () =>
+    container.querySelector('.window[data-kind="hint"].summoned'),
+  );
 
   const titleBar = hintWindow.querySelector(".title-bar");
   assert.ok(titleBar, "the summoned title bar");

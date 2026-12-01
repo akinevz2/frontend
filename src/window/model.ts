@@ -30,6 +30,15 @@ export type WindowNode = {
    * with two or more figure lines keep nested figure windows instead
    * (one OK press prints one sheet). */
   figure?: { src: string; alt: string } | undefined;
+  /** Clippy-hint dedup (§7.2, the author's revision): a hint window the
+   * lesson's prose TRIGGERS (`[need a hint?](#its-anchor)`) renders no
+   * always-present revealable of its own — the Clippy dialogue is its
+   * only door, so the same hint never appears twice on the page.
+   * Un-summoned it renders nothing; the summon mounts it floating.
+   * Hints no prose triggers keep the inline revealable (an untriggered
+   * hint would otherwise be unreachable). The SEO snapshot ignores the
+   * flag — crawlers see the whole lesson either way. */
+  summonOnly?: boolean | undefined;
   status?: string | undefined;
   copyText?: string | undefined;
   children: WindowChild[];
@@ -207,9 +216,55 @@ function buildNode(section: Section, id: string, depth: number): WindowNode {
  * (unless the section declares its own anchor id). */
 export function buildWindows(content: Section | Section[]): WindowNode[] {
   const roots = Array.isArray(content) ? content : [content];
-  return roots.map((section, index) =>
+  const nodes = roots.map((section, index) =>
     buildNode(section, section.anchor ?? String(index), 0),
   );
+  markSummonOnlyHints(nodes);
+  return nodes;
+}
+
+/** The trigger-link fragments a node's printable text carries, in the
+ * flow children and the column groups alike (markdown prose and JSON
+ * content strings render through the same Md pipeline, so both author
+ * `[need a hint?](#its-anchor)` links). */
+function triggerFragments(node: WindowNode): string[] {
+  const fragments: string[] = [];
+  const groups = [node.children, ...(node.columns ?? [])];
+  for (const group of groups) {
+    for (const child of group) {
+      if (child.kind !== "text") continue;
+      for (const line of child.lines) {
+        for (const match of line.matchAll(/\]\(#([^)\s]+)\)/g)) {
+          const raw = match[1]!;
+          try {
+            fragments.push(decodeURIComponent(raw));
+          } catch {
+            fragments.push(raw);
+          }
+        }
+      }
+    }
+  }
+  return fragments;
+}
+
+/** Mark every hint window the page's prose TRIGGERS as summon-only
+ * (the Window renders it no always-present revealable — the Clippy
+ * dialogue is its only door, so the hint is never on the page twice).
+ * The scan is per page tree: the trigger may sit anywhere in the
+ * lesson, and JSON lessons get the same treatment as markdown ones.
+ * Cheap exit when the page holds no hints at all (every non-lesson
+ * page). Pure mutation of freshly built nodes. */
+export function markSummonOnlyHints(nodes: WindowNode[]): void {
+  const windows = flatten(nodes);
+  if (!windows.some((node) => node.kind === "hint")) return;
+  const triggers = new Set<string>();
+  for (const node of windows) {
+    for (const fragment of triggerFragments(node)) triggers.add(fragment);
+  }
+  for (const node of windows) {
+    if (node.kind === "hint" && triggers.has(node.id)) node.summonOnly = true;
+  }
 }
 
 /** Every nested window child of a node, from BOTH the normal flow and
