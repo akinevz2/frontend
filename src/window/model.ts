@@ -25,10 +25,11 @@ export type WindowNode = {
   kind?: LessonKind | undefined;
   embed?: string | undefined;
   /** Section figure: the content carried exactly one "> ![alt](src)"
-   * line, so the SECTION is the printer — expansion renders the image
-   * (FigureImage) instead of revealing the text children. Sections
-   * with two or more figure lines keep nested figure windows instead
-   * (one OK press prints one sheet). */
+   * line, so the SECTION is the printer — expansion prints the image
+   * (FigureImage) BESIDE the text children (they render in both
+   * states, never clobbered). Sections with two or more figure lines
+   * keep nested figure windows instead (one OK press prints one
+   * sheet). */
   figure?: { src: string; alt: string } | undefined;
   /** Clippy-hint dedup (§7.2, the author's revision): a hint window the
    * lesson's prose TRIGGERS (`[need a hint?](#its-anchor)`) renders no
@@ -71,9 +72,10 @@ function buildNode(section: Section, id: string, depth: number): WindowNode {
   let sectionCount = 0;
   // Section figures: a "> ![alt](src)" line is PRINTABLE content, not
   // display text. Exactly one such line promotes the whole section to a
-  // printer (the section reveals its prose pre-expand and prints on OK,
-  // with no nested figure window); two or more keep the nested windows
-  // (an OK press prints one sheet — addons/configs mount several).
+  // printer (the section keeps its prose in every state and prints the
+  // image on OK, with no nested figure window); two or more keep the
+  // nested windows (an OK press prints one sheet — addons/configs
+  // mount several).
   const figureItems = toItems(section.content).filter(
     (item): item is string =>
       typeof item === "string" && /^\s*>\s*!\[[^\]]*\]\([^)]+\)\s*$/.test(item),

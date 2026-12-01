@@ -95,10 +95,11 @@ function Body({
   const showOk = Boolean(node.link) || (!expanded && !forcesExpanded(node));
   const copyable = Boolean(node.status && node.link?.startsWith("/addons/"));
   // Section figures (content held exactly one "> ![...]" line): the
-  // section IS the printer. Its text children are the pre-expand
-  // placeholder — shown like a linked window's teaser — and OK prints
-  // the image instead of revealing the text. Markdown-file figure
-  // windows (the "figure" theme) keep their dedicated prompt.
+  // section IS the printer — its prose shows pre-expand and OK prints
+  // the image WITHOUT clobbering it: the children render in both
+  // states, the same prose-then-figure order the SEO snapshot serves.
+  // Markdown-file figure windows (the "figure" theme) keep their
+  // dedicated prompt.
   const sectionFigure = Boolean(node.figure) && !hasTheme(node, "figure");
   const showContent = expanded || Boolean(node.link) || sectionFigure;
   const showHint =
@@ -123,15 +124,15 @@ function Body({
           </li>
         </ul>
       )}
-      {expanded && node.figure ? (
+      {expanded && node.figure && (
         <ul>
           <li>
             <FigureImage src={node.figure.src} alt={node.figure.alt} />
           </li>
         </ul>
-      ) : (
-        showContent &&
-        node.children.length > 0 && <Children items={node.children} />
+      )}
+      {showContent && node.children.length > 0 && (
+        <Children items={node.children} />
       )}
       {showContent && node.columns && node.columns.length > 0 && (
         <div
