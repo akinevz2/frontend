@@ -13,6 +13,10 @@ import "./pageSlide.css";
 
 const CLASS = "theme-page-slide";
 const ATTRIBUTE = "data-page-slide";
+/** Held on <html> while a BACKGROUND-tab boot waits for the tab to be
+ * seen (pageSlide.css hides main under it): the entrance must play on
+ * the first visible frame, never against a hidden document. */
+const BOOT_WAIT_CLASS = "page-slide-boot-wait";
 /** Two-part, ONE motion: the fold plays DURING the glide (zero delay -
  * the squish happens while the page moves downwards). XP minimise,
  * corrected: the fold's ORIGIN is the title bar - the body squashes
@@ -529,7 +533,38 @@ export function enablePageSlide(): void {
     dropMs: arrivalDuration(window.innerHeight * 1.1),
     tailMs: 0,
   };
-  applyDirection(linkedWindowTarget ? "parked" : "down", bootScale);
+  // A BACKGROUND tab (middle-clicked link, memory-saver deferral) must
+  // not spend the entrance while nobody watches: the app boots within
+  // the first second, the whole arrival (260-440ms) plays against a
+  // hidden document, and the user switching over later finds the
+  // settled page - no motion, and whatever stale compositor frame the
+  // hidden run left (the bare canvas band where the page was mid-slide
+  // reads as a dark artifact at the top). So a hidden plain boot parks
+  // the theme (hooks and folds live, entrance disabled) and holds main
+  // unpainted under BOOT_WAIT_CLASS; the FIRST visibilitychange plays
+  // the entrance then - the arrival is seen, not missed. Foreground
+  // loads (the tab is visible from the start) take the plain "down"
+  // boot unchanged, and hyperlinked window targets were already parked
+  // (no entrance to miss).
+  const bootDirection: Direction | "parked" = linkedWindowTarget
+    ? "parked"
+    : "down";
+  if (bootDirection === "down" && document.visibilityState === "hidden") {
+    applyDirection("parked", bootScale);
+    root().classList.add(BOOT_WAIT_CLASS);
+    const playEntrance = () => {
+      if (document.visibilityState !== "visible") return;
+      document.removeEventListener("visibilitychange", playEntrance);
+      // One task: unhide main and start the arrival together, so main's
+      // FIRST painted frame is the animation's own from-state (off-screen
+      // top) - never a painted page that then yanks off-screen.
+      root().classList.remove(BOOT_WAIT_CLASS);
+      applyDirection("down", bootScale);
+    };
+    document.addEventListener("visibilitychange", playEntrance);
+    return;
+  }
+  applyDirection(bootDirection, bootScale);
   if (linkedWindowTarget) {
     if (location.hash) scrollToHash(location.hash);
     // A hash-free bookmarked target (the off-site return's form): the

@@ -210,6 +210,16 @@ html.theme-page-slide[data-page-slide="parked"] main:not(.page-slide-ghost) {
   animation: none;
 }
 
+/* Background-tab boot (index.ts): the theme is parked while the tab is
+   unseen, and main is held UNPAINTED under this class. Switching over
+   removes the class and applies the real direction in one task, so
+   main's first painted frame is the entrance's own from-state - the
+   user lands on the slide itself, not on a settled page, a yank, or
+   the stale bare-canvas frame a hidden animation run leaves behind. */
+html.page-slide-boot-wait main:not(.page-slide-ghost) {
+  visibility: hidden;
+}
+
 /* The parked "none" must also hold for the normalized shell (main.page),
    whose combined entrance animation above declares at higher specificity
    than the un-classed main rule: this later, equal-specificity rule wins
