@@ -6,17 +6,12 @@
       "content": [
         {
           "heading": "I'm gonna ult",
-          "link": "/blog/random/opencode-ult"
+          "include": "/blog/random/opencode-ult.md"
         },
         {
-          "heading": "IT IS TIME",
-          "content": [
-            "> ![IT IS TIME](/images/cheese-cover-hec.png)",
-            {
-              "theme": "open",
-              "right": [">- kine was here", "## - War of the Ancients"]
-            }
-          ]
+          "theme": "open",
+          "content": "> ![IT IS TIME](/images/cheese-cover-hec.png)",
+          "right": [">- kine was here", "## - War of the Ancients"]
         },
         {
           "heading": "Guide for Accents",
@@ -27,12 +22,9 @@
         },
         {
           "heading": "World of Warcraft Forever",
-          "content": [
-            "kine exploring the world of Warcraft again!",
-            {
-              "content": "[![rueg](/images/sneaky_rueg.png)](https://twitch.tv/akinevz)"
-            }
-          ]
+          "theme": "experimental",
+          "link": "https://twitch.tv/akinevz",
+          "content": "[![rueg](/images/sneaky_rueg.png)](https://twitch.tv/akinevz)"
         }
       ]
     },
