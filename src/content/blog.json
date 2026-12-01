@@ -11,9 +11,7 @@
         {
           "heading": "IT IS TIME",
           "content": [
-            {
-              "content": "![IT IS TIME. YOU KNOW WHAT TIME.](/images/cheese-cover-hec.png)"
-            },
+            "> ![IT IS TIME](/images/cheese-cover-hec.png)",
             {
               "theme": "open",
               "right": [">- kine was here", "## - War of the Ancients"]
@@ -24,9 +22,7 @@
           "heading": "Guide for Accents",
           "content": [
             "To speak with a Transatlantic accent, blend crisp British consonants with open American vowels and keep your voice forward in your mouth - an intentionally learned, theatrical hybrid designed for maximum clarity on old microphones.",
-            {
-              "content": "![Transatlantic accent guide](/images/transatlantic.png)"
-            }
+            "> ![Guide for Accents](/images/transatlantic.png)"
           ]
         },
         {
