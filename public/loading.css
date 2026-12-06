@@ -7,7 +7,7 @@
      is precomputed as the fallback — color-mix() is not understood by
      engines before 2021 (QtWebEngine 5.15 / Chromium 87), and an
      unsupported value makes background-color collapse to transparent. */
-  --mid-color: #9292ea;
+  --mid-color: #f5f5dc;
 }
 
 @supports (color: color-mix(in srgb, #f5f5dc, #2f2f2f 50%)) {
@@ -49,9 +49,20 @@ body:not(.styles-loaded) main textarea {
     --primary-color: #f5f5dc;
     --background-color: #f5f5dc;
   }
+
   .light-mode-switch {
     display: none;
   }
+}
+
+html.feef69-boot {
+  color: #feef69 !important;
+  --text-color: #feef69;
+}
+
+html.feef69-boot body {
+  color: #feef69 !important;
+  --text-color: #feef69;
 }
 
 /* The page's own background from the very first paint — the default
