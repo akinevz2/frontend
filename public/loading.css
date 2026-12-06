@@ -6,8 +6,9 @@
   /* The body background: beige mixed 50/50 with the dark grey. The mix
      is precomputed as the fallback — color-mix() is not understood by
      engines before 2021 (QtWebEngine 5.15 / Chromium 87), and an
-     unsupported value makes background-color collapse to transparent. */
-  --mid-color: #f5f5dc;
+     unsupported value makes background-color collapse to transparent.
+     #929286 is that 50/50 mix, rounded. */
+  --mid-color: #929286;
 }
 
 @supports (color: color-mix(in srgb, #f5f5dc, #2f2f2f 50%)) {
