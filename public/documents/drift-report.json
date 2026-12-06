@@ -1,6 +1,6 @@
 {
   "baselineUrl": "https://akinevz.com/checksums.txt",
-  "generatedAt": "2026-12-01T09:40:57.981Z",
+  "generatedAt": "2026-12-06T04:47:42.251Z",
   "mutablePaths": [
     "blog/",
     "stories/",
@@ -196,8 +196,8 @@
   "softMutableCount": 1,
   "softMutable": [
     {
-      "relPath": "learning/using-this-website.md",
-      "status": "NEW"
+      "relPath": "loading.css",
+      "status": "CHANGED"
     }
   ]
 }
