@@ -3,7 +3,17 @@
   --primary-color: #2f2f2f;
   --background-color: #2f2f2f;
 
-  --mid-color: color-mix(in srgb, #f5f5dc, #2f2f2f 50%);
+  /* The body background: beige mixed 50/50 with the dark grey. The mix
+     is precomputed as the fallback — color-mix() is not understood by
+     engines before 2021 (QtWebEngine 5.15 / Chromium 87), and an
+     unsupported value makes background-color collapse to transparent. */
+  --mid-color: #9292ea;
+}
+
+@supports (color: color-mix(in srgb, #f5f5dc, #2f2f2f 50%)) {
+  :root {
+    --mid-color: color-mix(in srgb, #f5f5dc, #2f2f2f 50%);
+  }
 }
 
 /* Hide content until styles are loaded, but keep menu bar visible */
