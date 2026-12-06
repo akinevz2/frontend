@@ -34,7 +34,7 @@
     "checksums": "node ./scripts/write-dist-checksums.mjs",
     "verify:policy": "node ./scripts/verify-policy.mjs",
     "postinstall": "node ./scripts/ensure-xpcss.mjs",
-    "open-website": "npm run build:prep && firefox http://localhost:8086; npm run dev"
+    "open-website": "npm run build:prep && { npm run preview & srv=$!; i=0; while ! curl -s -o /dev/null -m 2 http://127.0.0.1:8086/ && [ $i -lt 30 ]; do i=$((i+1)); sleep 0.5; done; (firefox http://localhost:8086 &); wait $srv; }"
   },
   "dependencies": {
     "@fontsource/fira-code": "^5.3.0",
