@@ -15,6 +15,7 @@ import { cssSourceMapCommentPlugin } from "./build/cssSourceMapCommentPlugin.ts"
 import { routeSkeletonsPlugin } from "./build/routeSkeletonsPlugin.ts";
 import { projectMtimesPlugin } from "./build/projectMtimesPlugin.ts";
 import { contentTargetsPlugin } from "./build/contentTargetsPlugin.ts";
+import legacy from "@vitejs/plugin-legacy";
 
 const fromRoot = (p: string) => path.resolve(ROOT, p);
 
@@ -41,6 +42,26 @@ export default defineConfig({
     // The 98.css dist ships sourceMappingURL comments into the bundle; the
     // maps are not deployed, so Firefox logs a 404 for each. Strip them.
     cssSourceMapCommentPlugin(),
+    // Older browsers (QtWebEngine 5.15 = Chromium 87, 2020): the legacy
+    // plugin injects ONLY the missing language features — detected against
+    // the targets — into the modern bundle (modernPolyfills) and emits a
+    // second, transpiled bundle for browsers without ES module support.
+    // Never import "core-js/stable" by hand: that ships every polyfill to
+    // every visitor.
+    legacy({
+      targets: ["defaults", "chrome 87"],
+      modernPolyfills: [
+        "es.object.has-own",
+        "es.array.at",
+        "es.string.at-alternative",
+        "es.array.find-last",
+        "es.array.find-last-index",
+        "es.promise.any",
+        "es.global-this",
+        "es.object.from-entries",
+      ],
+      renderLegacyChunks: false,
+    }),
   ],
   build: {
     cssMinify: false,
