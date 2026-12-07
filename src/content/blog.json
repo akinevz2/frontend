@@ -53,6 +53,11 @@
           "link": "/blog/releases/doftiles_ux"
         },
         {
+          "heading": "UX review — resolved",
+          "content": "every finding addressed, main/kine split landed",
+          "link": "/blog/releases/doftiles_ux_resolved"
+        },
+        {
           "heading": "workspace snapshots",
           "content": "saving and recalling hlwm sessions",
           "link": "/blog/releases/doftiles_snapshots"
