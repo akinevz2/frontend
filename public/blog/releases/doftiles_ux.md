@@ -63,7 +63,7 @@ The maintainer's own branch works the same way — personal accounts, local host
 
 ## The Guard
 
-`make rigor` on `main` enforces: no tracked credentials files, no `/home/kine` in tracked files, no real email addresses outside `.example` templates, `.my-credentials` not tracked, `poolside` not in `stow.depends`. A personal detail cannot reach `main` without the guard failing the commit.
+`make rigor` on `main` enforces: no tracked credentials files, no hardcoded home directories in tracked files, no real email addresses outside `.example` templates, the git identity file not tracked, no personal assistant packages in `stow.depends`. A personal detail cannot reach `main` without the guard failing the commit.
 
 The full review encompassed every object within the repository. The workspace snapshot design — saving and recalling the entire herbstluftwm session — is documented in [the snapshots post](/blog/releases/doftiles_snapshots).
 
