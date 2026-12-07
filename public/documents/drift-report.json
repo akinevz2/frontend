@@ -1,6 +1,6 @@
 {
   "baselineUrl": "https://akinevz.com/checksums.txt",
-  "generatedAt": "2026-12-06T04:47:42.251Z",
+  "generatedAt": "2026-12-07T00:09:26.692Z",
   "mutablePaths": [
     "blog/",
     "stories/",
@@ -82,6 +82,10 @@
     "blog/random/opencode-ult.html",
     "blog/random/opencode-ult/index.html",
     "blog/releases.html",
+    "blog/releases/doftiles_snapshots.html",
+    "blog/releases/doftiles_snapshots/index.html",
+    "blog/releases/doftiles_ux.html",
+    "blog/releases/doftiles_ux/index.html",
     "blog/releases/dotfiles_1_0_0.html",
     "blog/releases/dotfiles_1_0_0/index.html",
     "blog/releases/get-grammar.html",
