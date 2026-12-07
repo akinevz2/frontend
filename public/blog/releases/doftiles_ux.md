@@ -43,7 +43,7 @@ The repository lives at `~/dots`. When you clone it, you are on `main` — the g
 
 The first time you run `make configure`, the deployment checks out a branch named after your unix username. If you are `alex`, your working tree moves to the `alex` branch. From that point on, `~/dots` is *your* configuration — your email identity, your provider hosts, your machine-specific tuning live on `alex`, never on `main`. Updates from upstream arrive through rebase: `make update` rebases `alex` onto `origin/main`, your personalisation replays on top, and the generic system underneath stays clean.
 
-The maintainer's branch is `kine`. It carries the mail accounts, the local Ollama providers, the poolside assistant. A fresh deployer never sees any of it — they start on `main` and immediately move to their own branch.
+The maintainer's own branch works the same way — personal accounts, local hosts, assistant configs. A fresh deployer never sees any of it; they start on `main` and immediately move to their own branch.
 
 ## What Was Fixed
 
