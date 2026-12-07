@@ -29,7 +29,7 @@
       ]
     },
     {
-      "heading": "News",
+      "heading": "News (New and updated, fresh release!)",
       "content": [
         "# Developing an operating system",
         {
@@ -46,6 +46,16 @@
           "heading": "try it out",
           "content": "installing doftiles from scratch",
           "link": "/blog/releases/try_it_out"
+        },
+        {
+          "heading": "UX review",
+          "content": "what a fresh deployer walks into",
+          "link": "/blog/releases/doftiles_ux"
+        },
+        {
+          "heading": "workspace snapshots",
+          "content": "saving and recalling hlwm sessions",
+          "link": "/blog/releases/doftiles_snapshots"
         }
       ]
     },
