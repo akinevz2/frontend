@@ -1,6 +1,6 @@
 {
   "baselineUrl": "https://akinevz.com/checksums.txt",
-  "generatedAt": "2026-12-07T00:09:26.692Z",
+  "generatedAt": "2026-12-10T20:05:26.371Z",
   "mutablePaths": [
     "blog/",
     "stories/",
@@ -125,6 +125,8 @@
     "herbstutil/index.html",
     "index.html",
     "learning.html",
+    "learning/a-serverless-clippy.html",
+    "learning/a-serverless-clippy/index.html",
     "learning/index.html",
     "learning/lesson-template.html",
     "learning/lesson-template/index.html",
@@ -200,8 +202,8 @@
   "softMutableCount": 1,
   "softMutable": [
     {
-      "relPath": "loading.css",
-      "status": "CHANGED"
+      "relPath": "learning/a-serverless-clippy.md",
+      "status": "NEW"
     }
   ]
 }
