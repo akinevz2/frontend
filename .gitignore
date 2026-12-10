@@ -56,3 +56,6 @@ yarn-debug.log*
 yarn-debug.log*
 yarn-error.log*
 yarn-error.log*
+# clippy deployment zip (built artifact — aws/clippy/lambda re-zips it)
+
+aws/clippy/clippy-chat.zip
