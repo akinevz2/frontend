@@ -35,12 +35,21 @@ export type SignalManifest = {
    * The window system's own anchor pushes carry the state bookmark and
    * never announce (they are UI entries, not content addresses). */
   "page:addressed": { path: string; hash: string };
-  "window:close": { id: string; refuse: () => void };
+  "window:close": {
+    id: string;
+    heading?: string | undefined;
+    refuse: () => void;
+  };
+  /** Notice — a Clippy chat scene line streamed into the speech bubble
+   * (lib/clippyChat's un-primed park reaction): the bubble shows the
+   * agent's in-character words about the window that just closed. */
+  "clippy:scene": { line: string };
   /** Notice — Clippy parked the window the ✕ was pressed on (the
    * mascot-on-screen easter egg): the successful close routed through
    * Clippy's keep. Clippy owns the outcome and pipes up ("oh where did
-   * that go?.. I can help!"), offering its unhide roster. */
-  "clippy:hid": { id: string };
+   * that go?.. I can help!"), offering its unhide roster. The heading
+   * rides along for the agent's scene reaction. */
+  "clippy:hid": { id: string; heading?: string | undefined };
   /** THE close's outcome NOTICE, with its sound DECLARED: the ✕ press
    * dispatches which sound should play — the crunchy kick for every
    * press that stays on the page (refusals, collapses, parks,
@@ -104,6 +113,8 @@ export type SignalManifest = {
   "window:hidden": {
     items: Array<{ id: string; label: string }>;
     restore: (id: string) => void;
+    summon: (id: string) => void;
+    empty: boolean;
   }; // retained — the parked-window roster; readers hold no state of their own
 };
 
@@ -113,6 +124,8 @@ export type SignalManifest = {
 export const EMPTY_HIDDEN: SignalManifest["window:hidden"] = {
   items: [],
   restore: () => {},
+  summon: () => {},
+  empty: false,
 };
 
 /** Which signals RETAIN their last payload at module scope, seeded

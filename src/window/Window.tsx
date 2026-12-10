@@ -469,6 +469,7 @@ export function Window({ node }: { node: WindowNode }) {
     let vetoed = false;
     dispatch("window:close", {
       id: node.id,
+      heading: node.heading,
       refuse: () => {
         vetoed = true;
       },
@@ -483,15 +484,17 @@ export function Window({ node }: { node: WindowNode }) {
       sound: closeSound(closes && Boolean(leaves)),
     });
     if (!closes) return;
-    // Easter egg: while Clippy is on screen, ✕ parks the window instead
-    // of leaving the page — the mascot's unhide list offers it back
-    // (restore). Never on leave-on-close pages (Projects), where ✕ means
-    // navigate.
+    // Easter egg: while Clippy is on screen, ✕ parks the window into
+    // his keep instead of leaving the page — the AGENT gets notified of
+    // the close either way (the queued scene rides the next chat
+    // interaction). The visitor-facing offer pipe-up only exists once
+    // the veto primed the keep ("haha it said no" happened first).
+    // Never on leave-on-close pages (Projects), where ✕ means navigate.
     if (!leaves && getClippyState().visible) {
       patch(node.id, { closed: true });
       // This IS the successful close Clippy watched: it owns the outcome
       // and pipes up (clippy:hid — the offer bubble rides the bus).
-      dispatch("clippy:hid", { id: node.id });
+      dispatch("clippy:hid", { id: node.id, heading: node.heading });
       return;
     }
     minimize();

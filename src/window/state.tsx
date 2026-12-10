@@ -50,7 +50,8 @@ export type WindowFlags = {
 type State = Record<string, WindowFlags>;
 type Action =
   | { type: "patch"; ids: string[]; flags: WindowFlags }
-  | { type: "restore"; ids: string[] };
+  | { type: "restore"; ids: string[] }
+  | { type: "summon"; ids: string[] };
 
 function reducer(state: State, action: Action): State {
   const next = { ...state };
@@ -58,7 +59,12 @@ function reducer(state: State, action: Action): State {
     next[id] =
       action.type === "restore"
         ? { ...next[id], minimized: false, closed: false }
-        : { ...next[id], ...action.flags };
+        : action.type === "summon"
+          ? // The FULL return: a parked window comes back open — a nested
+            // section re-expands (restore alone would land it on its OK-row
+            // title bar, "press a button to summon the window back").
+            { ...next[id], closed: false, minimized: false, expanded: true }
+          : { ...next[id], ...action.flags };
   }
   return next;
 }
@@ -75,6 +81,14 @@ type WindowStore = {
   expand: (id: string) => void;
   /** Un-minimises and re-opens a window together with its ancestors. */
   restore: (id: string) => void;
+  /** The FULL return for a parked window: clears closed AND minimized
+   * and re-expands the whole lineage — used by the chat's window
+   * restoration (asking the agent, or the reply's links). */
+  summon: (id: string) => void;
+  /** "No windows showing": every top-level window is closed or a
+   * minimized stub — the page's content is gone. Rides the roster so
+   * the chat agent knows when link-mixing is allowed. */
+  empty: boolean;
   parked: WindowNode[];
 };
 
@@ -191,9 +205,17 @@ export function WindowProvider({
           flags: { expanded: true, minimized: false },
         }),
       restore: (id) => dispatchReducer({ type: "restore", ids: lineage(id) }),
+      summon: (id) => dispatchReducer({ type: "summon", ids: lineage(id) }),
       parked: windows.filter((w) => {
         return state[w.id]?.closed;
       }),
+      // "No windows showing": every TOP-LEVEL window is closed or a
+      // minimized stub — the page's content is gone (a parked ancestor
+      // hides its whole subtree regardless of the descendants' flags,
+      // hence the depth-0 walk).
+      empty: windows
+        .filter((w) => w.depth === 0)
+        .every((w) => state[w.id]?.closed || state[w.id]?.minimized),
     };
   }, [state, windows, permalinkMode, onLeave, dispatch]);
 
@@ -209,6 +231,8 @@ export function WindowProvider({
     () => ({
       items: store.parked.map((w) => ({ id: w.id, label: w.heading ?? w.id })),
       restore: store.restore,
+      summon: store.summon,
+      empty: store.empty,
     }),
     [store],
   );

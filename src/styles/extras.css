@@ -375,6 +375,28 @@ body:has(.maximized-backdrop) .debug-bar {
   animation: clippy-bob 600ms ease-out;
 }
 
+/* The right-click startle: he lands at the opposite corner and does a
+   skid-to-a-halt shake — a quick squash, a wobble, a settle. The corner
+   swap itself is instant (data-corner); this is the reaction to it. */
+.clippy-jolt {
+  animation: clippy-jolt 420ms ease-out;
+}
+
+@keyframes clippy-jolt {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.88) rotate(-7deg);
+  }
+  60% {
+    transform: scale(1.1) rotate(5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
 @keyframes clippy-bob {
   from {
     opacity: 0;
@@ -585,10 +607,208 @@ main.feef69-page a:focus-visible {
   word-break: break-word;
 }
 
+/* The chat panel: shell keeps the .clippy-bubble chrome (incl. its
+   outside tail); the exchange scrolls inside it, the send row pinned
+   under it. The cap lives on the shell, like the unhide list. */
+.clippy-chat-bubble {
+  box-sizing: border-box;
+  /* The bubble shell clamps max-width to 180px — that clamp would hold
+   * every chat panel at sticker size, so the chat lifts it here and
+   * owns its own width. The HEIGHT caps at half the screen: the
+   * exchange scrolls inside, the send row stays pinned below. Every
+   * size change (mode switches, takeover, restore) glides in 90ms. */
+  max-width: none;
+  max-height: 50dvh;
+  width: min(15rem, 60vw);
+  display: flex;
+  flex-direction: column;
+  transition:
+    width 90ms ease-in-out,
+    height 90ms ease-in-out,
+    max-width 90ms ease-in-out,
+    max-height 90ms ease-in-out;
+}
+
+/* Opening the chat: the panel grows from the original sticker size to
+ * its current size — the keyframe only declares `from`, so it
+ * interpolates to whatever the mode computes (50vw desktop, the mobile
+ * sheet, the takeover). */
+.clippy-chat-open {
+  animation: clippy-chat-open 90ms ease-in-out;
+}
+
+@keyframes clippy-chat-open {
+  from {
+    width: 11.25rem;
+    height: 3.5rem;
+  }
+}
+
+/* The hide: the panel shrinks back to the sticker box (the reverse of
+ * the open grow) and unmounts right after — forwards keeps the minimal
+ * box for the 90ms the timer needs. */
+.clippy-chat-closing {
+  animation: clippy-chat-close 90ms ease-in-out forwards;
+}
+
+@keyframes clippy-chat-close {
+  to {
+    width: 11.25rem;
+    height: 3.5rem;
+  }
+}
+
+/* Desktop: the panel caps at half the screen width, extending leftward
+   from the mascot. */
+@media screen and (min-width: 769px) {
+  .clippy-chat-bubble {
+    width: 50vw;
+  }
+}
+
+/* Mobile: the panel caps at the full screen width — it grows LEFTWARD
+   past the viewport edge (the container is right-anchored beside the
+   mascot), so the visible sheet is 100% of the screen while its right
+   edge — and its speech tail — stay glued to Clippy. The 8.9rem is the
+   avatar stack the overflow must cover (1rem inset + 0.4rem gap +
+   7.5rem avatar). */
+@media screen and (max-width: 768px) {
+  .clippy-chat-bubble {
+    width: calc(100vw + 8.9rem);
+  }
+}
+
+/* The bare-desktop state: with no windows visible the panel simply
+   grows to its caps — the width rides the media queries above and the
+   height stays capped at half the screen. No repositioning: the panel
+   stays in the flex row beside the mascot, tail attached, at every
+   size. */
+.clippy-chat-full {
+  max-width: none;
+  max-height: 50dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.clippy-chat-full .clippy-chat {
+  flex: 1 1 auto;
+}
+
+.clippy-chat-full .clippy-chat-links {
+  padding-bottom: 0.5rem;
+}
+
+.clippy-chat-full .clippy-chat-links,
+.clippy-chat-full .clippy-chat-form {
+  margin-right: 0;
+}
+
+/* Plain markdown inside the exchange: tight paragraphs, scrollable code
+   blocks, capped images — the same tags the sanitize schema allows on
+   the site's windows, at chat scale. */
+.clippy-chat-user p,
+.clippy-chat-clippy p {
+  margin: 0 0 0.35em;
+}
+
+.clippy-chat-user > :last-child,
+.clippy-chat-clippy > :last-child {
+  margin-bottom: 0;
+}
+
+.clippy-chat pre {
+  max-height: 40vh;
+  overflow: auto;
+  font-size: 0.75em;
+  text-align: left;
+}
+
+.clippy-chat img {
+  max-width: 100%;
+}
+
+.clippy-chat {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  /* The bubble caps the height (50dvh): the list flexes to fill it and
+   * scrolls the overflow — the cap lives on the panel, not here. */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.clippy-chat-user {
+  text-align: right;
+  word-break: break-word;
+}
+
+.clippy-chat-clippy {
+  text-align: left;
+  word-break: break-word;
+}
+
+.clippy-chat-form {
+  display: flex;
+  gap: 4px;
+  padding: 0 6px 6px;
+}
+
+.clippy-chat-form input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.75rem;
+}
+
+/* The theme's button chrome (min-width, padding) would outgrow the
+   field: the send button stays compact so the text field owns the row. */
+.clippy-chat-form button {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+}
+
+/* The agent's restoration + page hyperlinks trail the reply itself
+   (inside its own message line), styled as links — not chrome buttons
+   pinned to the window's bottom. */
+.clippy-chat-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 0.35em;
+}
+
+.clippy-chat-links a {
+  color: #00f;
+  cursor: pointer;
+  text-decoration: underline;
+  word-break: break-word;
+}
+
+.clippy-chat-links a:focus {
+  outline: 1px dotted #00f;
+}
+
 /* Inline image sizes in content must not exceed the window body. */
 .window-body img {
   max-width: 100% !important;
   object-fit: contain;
+}
+
+/* The mascot anchors into the bottom corners — on small screens he sits
+   over the page's end. While he is on screen, the scroll surface (the
+   body, like the bar clearance in layout.css) reserves the vertical
+   overscroll room so the bottom content stays reachable above him.
+   Only the bottom corners need it; top-anchored Clippy casts no shadow
+   on the page's end. */
+body:has(.clippy[data-corner="br"]),
+body:has(.clippy[data-corner="bl"]) {
+  padding-bottom: calc(var(--trailer-tail) + 7rem);
 }
 
 /* Same for inline iframe embeds in content (markdown YouTube links carry

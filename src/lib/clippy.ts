@@ -1,6 +1,12 @@
 import { playLayeredAudio } from "./audio";
 import { dispatchSignal, onSignal } from "./signals";
 import {
+  closeClippyChat,
+  getClippyChatBusy,
+  queueClosedScene,
+  reactToClosedNow,
+} from "./clippyChat";
+import {
   advanceWord,
   blipRollMs,
   CLIPPY_WORD,
@@ -27,11 +33,26 @@ export type ClippyState = {
   /** The bubble carries the post-park offer ("oh where did that go?").
    * Independent of saysNo: neither flag outlives its bubble. */
   offering: boolean;
+  /** The priming for the keep flow: the veto ("haha it said no") has
+   * fired at least once this session. Un-primed parks get the agent's
+   * streamed reaction instead of the canned offer. */
+  primed: boolean;
+  /** The agent is SPEAKING into the bubble (the un-primed park
+   * reaction streams here on clippy:scene). The bubble renders the
+   * streamed line instead of any canned text. */
+  speaking: boolean;
+  /** The agent's streamed words so far ("" = still opening). */
+  agentLine?: string | undefined;
 };
 
 const storedVisible = () =>
   typeof sessionStorage !== "undefined" &&
   sessionStorage.getItem(SESSION_KEY) === "1";
+
+const PRIMED_KEY = "kroflmao_ui_primed";
+const storedPrimed = () =>
+  typeof sessionStorage !== "undefined" &&
+  sessionStorage.getItem(PRIMED_KEY) === "1";
 
 let state: ClippyState = {
   visible: storedVisible(),
@@ -39,11 +60,14 @@ let state: ClippyState = {
   saysNo: false,
   listOpen: false,
   offering: false,
+  primed: storedPrimed(),
+  speaking: false,
 };
 const listeners = new Set<() => void>();
 const set = (patch: Partial<ClippyState>) => {
   state = { ...state, ...patch };
   sessionStorage.setItem(SESSION_KEY, state.visible ? "1" : "0");
+  sessionStorage.setItem(PRIMED_KEY, state.primed ? "1" : "0");
   listeners.forEach((l) => l());
 };
 
@@ -179,29 +203,108 @@ export const onClippyTriggerClick = () => {
 
 const hint = () => {
   clearTimeout(bubbleTimer);
-  // The hint is the priority UI: dismiss the unhide list in the same
-  // atomically-committed state update so it can never mask the bubble
-  // (the stray "haha it said no"/hiding interplay of the flag mirrors).
-  set({ bubble: true, saysNo: false, offering: false, listOpen: false });
+  // The hint is the priority UI: dismiss the unhide list and the chat
+  // panel in the same atomically-committed state update so neither can
+  // mask the bubble (the stray "haha it said no"/hiding interplay of the
+  // flag mirrors).
+  closeClippyChat();
+  set({
+    bubble: true,
+    saysNo: false,
+    offering: false,
+    listOpen: false,
+  });
   bubbleTimer = setTimeout(
     // saysNo dies with its bubble: a stale veto would otherwise turn every
     // later bubble into "haha it said no" (visible the moment another
     // bubble is unmasked, e.g. dismissing the reopen list).
-    () => set({ bubble: false, saysNo: false, offering: false }),
+    () =>
+      set({
+        bubble: false,
+        saysNo: false,
+        offering: false,
+      }),
     BUBBLE_MS,
   );
 };
 
-/** The post-park pipe-up: ✕ closed a window while Clippy was on screen,
- * so the window went into Clippy's keep — say the line and offer the
- * unhide roster (the roster button lives on the image which is already
- * the tap target that opens the list). The offer bubble follows the
- * same lifecycle and priority atomics as the hint's. */
-const offer = () => {
+/** The crunchy kick: a ✕ press while the hint bubble is displayed makes
+ * Clippy refuse. listOpen lives in PUBLIC state now (single source of
+ * truth — the old component-to-lib mirror was effect-synchronized and
+ * could go stale, disarming the veto); the unhide list masks the bubble
+ * completely, so no refusal may fire then. */
+const onCrunchy = ({ refuse }: { refuse: () => void }) => {
+  if (state.listOpen || !state.bubble || state.saysNo || state.offering) return;
+  refuse();
+  // The canned veto ALONE: "haha it said no" is instant and needs no
+  // network — the refused ✕ is an agent-free moment. The agent's scene
+  // reaction belongs to the window that actually closed (clippy:hid).
+  // The veto is ALSO the priming: from here on, window closes park into
+  // Clippy's keep (and the offer pipe-up exists to point that out).
+  set({ saysNo: true, primed: true, speaking: false, agentLine: undefined });
+};
+
+/** The post-park handler: ✕ closed a window while Clippy was on screen,
+ * so the window went into Clippy's keep. The closed window's heading
+ * ALWAYS queues as a pending scene — the agent gets notified of the
+ * close and reacts on the next interaction. The visitor-facing pipe-up
+ * ("oh where did that go?..") exists only once the veto primed the keep
+ * ("haha it said no" happened first); un-primed parks stay silent
+ * keeps. The offer bubble follows the same lifecycle and priority
+ * atomics as the hint's. */
+const offer = ({ heading }: { heading?: string | undefined }) => {
   clearTimeout(bubbleTimer);
-  set({ bubble: true, saysNo: false, offering: true, listOpen: false });
+  // A further Clippy event took over: the chat panel yields (same
+  // attention rule as the unhide list below).
+  closeClippyChat();
+  if (!state.primed) {
+    // OUTSIDE the armed keep sequence: Clippy still responds — the
+    // agent's reaction streams into the speech bubble right away (the
+    // canned "oh where did that go?.." belongs to the primed keep,
+    // which queues instead and reacts on the next interaction). A busy
+    // wire defers to the queue and stays silent here.
+    if (getClippyChatBusy()) {
+      queueClosedScene(heading);
+      return;
+    }
+    set({
+      bubble: true,
+      saysNo: false,
+      offering: false,
+      listOpen: false,
+      speaking: true,
+      agentLine: "",
+    });
+    reactToClosedNow(heading);
+    bubbleTimer = setTimeout(
+      () =>
+        set({
+          bubble: false,
+          speaking: false,
+          agentLine: undefined,
+        }),
+      BUBBLE_MS,
+    );
+    return;
+  }
+  queueClosedScene(heading);
+  set({
+    bubble: true,
+    saysNo: false,
+    offering: true,
+    listOpen: false,
+    speaking: false,
+    agentLine: undefined,
+  });
   bubbleTimer = setTimeout(
-    () => set({ bubble: false, saysNo: false, offering: false }),
+    () =>
+      set({
+        bubble: false,
+        saysNo: false,
+        offering: false,
+        speaking: false,
+        agentLine: undefined,
+      }),
     BUBBLE_MS,
   );
 };
@@ -260,15 +363,15 @@ export const toggleClippyList = () => {
   }
   // Opening the list dismisses any speech bubble — including the "haha it
   // said no" veto state — so the reopen list owns the attention; pending
-  // bubble timers are cancelled alongside.
+  // bubble timers are cancelled alongside (the chat panel yields too).
   clearTimeout(bubbleTimer);
-  set({ listOpen: true, bubble: false, saysNo: false, offering: false });
-};
-
-const onCrunchy = ({ refuse }: { refuse: () => void }) => {
-  if (state.listOpen || !state.bubble || state.saysNo || state.offering) return;
-  refuse();
-  set({ saysNo: true });
+  closeClippyChat();
+  set({
+    listOpen: true,
+    bubble: false,
+    saysNo: false,
+    offering: false,
+  });
 };
 
 /** Attaches the global listeners; returns the detach function. */
@@ -276,11 +379,15 @@ export function attachClippy(): () => void {
   window.addEventListener("keydown", onKeyDown);
   const offWindowClose = onSignal("window:close", onCrunchy);
   const offHid = onSignal("clippy:hid", offer);
+  const offScene = onSignal("clippy:scene", ({ line }) => {
+    set({ agentLine: line });
+  });
   getAudio().addEventListener("ended", onAudioEnded);
   return () => {
     window.removeEventListener("keydown", onKeyDown);
     offWindowClose();
     offHid();
+    offScene();
     getAudio().removeEventListener("ended", onAudioEnded);
     clearBlip();
     activeMs = 0;
