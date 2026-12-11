@@ -23,18 +23,14 @@
     "title": "Báilalo, Gozalo - Ariis (Magnum Opus)",
     "url": "https://youtu.be/gvRfd2OxcNk"
   },
+  "Another unique one, \"LOVELY BASTARDS - ZWE1HVNDXR\":",
   {
-    "heading": "Another unique one, \"LOVELY BASTARDS - ZWE1HVNDXR\"",
-    "content": [
-      {
-        "title": "LOVELY BASTARDS - ZWE1HVNDXR ( - Youtube Edition)",
-        "url": "https://www.youtube.com/watch?v=ZdNd4r_TSIU"
-      },
-      {
-        "title": "LOVELY BASTARDS - ZWE1HVNDXR ( - Spotify Edition)",
-        "url": "https://open.spotify.com/track/0EqczV3o6fwksegAavIHpX"
-      }
-    ]
+    "title": "LOVELY BASTARDS - ZWE1HVNDXR ( - Youtube Edition)",
+    "url": "https://www.youtube.com/watch?v=ZdNd4r_TSIU"
+  },
+  {
+    "title": "LOVELY BASTARDS - ZWE1HVNDXR ( - Spotify Edition)",
+    "url": "https://open.spotify.com/track/0EqczV3o6fwksegAavIHpX"
   },
   {
     "title": "Aphex Twin - Acrid Avid Jam Shed",
@@ -58,6 +54,10 @@
       {
         "title": "KINE - Bass Overdose",
         "url": "https://www.youtube.com/watch?v=hgISJPPpzxA&list=PLAOwLA0fz3HTUFtCJGmK-TfUBNsqo_42G"
+      },
+      {
+	"heading": "More available on my youtube account",
+	"link": "https://youtube.com/@akinevz/playlists"
       }
     ]
   },
@@ -133,5 +133,9 @@
         ]
       }
     ]
+  },
+  {
+    "title": "Igorrr - Melting Nails",
+    "url": "https://open.spotify.com/track/63EJvydI9h8MQcbwe1topt?si=9a2e9376ae6a4db5"
   }
 ]
