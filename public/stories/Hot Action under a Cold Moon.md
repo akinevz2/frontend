@@ -1,4 +1,6 @@
-# Part 1
+# Hot Action under a Cold Moon
+
+## Part 1
 
 She stood motionless. Frost laid quietly
 over the stone steps to the altar.
@@ -53,7 +55,7 @@ The elf warrior stood still once more,
 evaluating the instruments attachment
 to the apparatus on the altar...
 
-# Part 2
+## Part 2
 
 The next few events happened a little
 too fast to recall, but I know for a fact
@@ -153,7 +155,7 @@ reached the powerful goblin mind at
 the speed of sound, with the ensuing
 flail visibly upsetting the elf warrior.
 
-# Part 3
+## Part 3
 
 Dizzy. This will not work. Concentration
 would be required in response to any
@@ -215,7 +217,7 @@ about to take grasp of her chest.
 could finish the sentence, the elf had
 cleaved it back into the Twisting Nether.
 
-# Part 4
+## Part 4
 
 Step, followed by another step. Another
 step, and distancing reverberations.
@@ -243,7 +245,7 @@ The elf took a swing, sending the goblin
 amplifier device vanishing down the
 mountain side.
 
-# Part 5
+## Part 5
 
 The purring of the beast kept comfort
 to the elf. The encounter with the goblin
@@ -286,7 +288,7 @@ supply was dwindling and Kathora had
 requested the medicinal kit for her
 return to Darnassus.
 
-# Part 6
+## Part 6
 
 The moon's light shimmer was loudly
 interrupted by the singing smell of
