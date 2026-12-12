@@ -1,6 +1,6 @@
 {
   "baselineUrl": "https://akinevz.com/checksums.txt",
-  "generatedAt": "2026-12-11T21:24:56.740Z",
+  "generatedAt": "2026-12-12T00:26:32.203Z",
   "mutablePaths": [
     "blog/",
     "stories/",
@@ -98,8 +98,6 @@
     "blog/releases/try_it_out.html",
     "blog/releases/try_it_out/index.html",
     "blog/writing.html",
-    "blog/writing/hot-action-under-a-cold-moon.html",
-    "blog/writing/hot-action-under-a-cold-moon/index.html",
     "blog/writing/index.html",
     "cinnamon-print.html",
     "cinnamon-print/index.html",
@@ -115,6 +113,10 @@
     "doftiles/index.html",
     "frontend.html",
     "frontend/index.html",
+    "gallery.html",
+    "gallery/index.html",
+    "gallery/satyr.html",
+    "gallery/satyr/index.html",
     "got-source.html",
     "got-source/index.html",
     "graphbrowser.html",
@@ -123,6 +125,10 @@
     "herbctl/index.html",
     "herbstutil.html",
     "herbstutil/index.html",
+    "images.html",
+    "images/SOURCES.html",
+    "images/SOURCES/index.html",
+    "images/index.html",
     "index.html",
     "learning.html",
     "learning/a-serverless-clippy.html",
@@ -130,8 +136,8 @@
     "learning/index.html",
     "learning/lesson-template.html",
     "learning/lesson-template/index.html",
-    "learning/resources/appendix.html",
-    "learning/resources/appendix/index.html",
+    "learning/resources.html",
+    "learning/resources/index.html",
     "learning/using-this-website.html",
     "learning/using-this-website/index.html",
     "lightdni-jssas-toggle.html",
@@ -190,6 +196,10 @@
     "sitemap.html",
     "sitemap.xml",
     "sitemap/index.html",
+    "stories.html",
+    "stories/Hot Action under a Cold Moon.html",
+    "stories/Hot Action under a Cold Moon/index.html",
+    "stories/index.html",
     "wow.html",
     "wow/index.html"
   ],
@@ -199,6 +209,23 @@
   "rehashOnly": [],
   "liveMatchCount": 0,
   "liveMatched": [],
-  "softMutableCount": 0,
-  "softMutable": []
+  "softMutableCount": 4,
+  "softMutable": [
+    {
+      "relPath": "gallery/satyr.md",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/40535-wildspawn-satyr.jpg",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/Corrupted_Druid_Satyr_concept.jpg",
+      "status": "NEW"
+    },
+    {
+      "relPath": "images/Satyr.jpg",
+      "status": "NEW"
+    }
+  ]
 }
