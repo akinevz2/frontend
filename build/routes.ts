@@ -7,6 +7,9 @@ export type RouteConfig = {
   title: string;
   description: string;
   hidden?: boolean;
+  /** Redirect: the page only navigates to this path (+hash), so it is
+   * never a sitemap entry (pages.json routes only). */
+  alias?: string;
   /** Project routes only: json fields the head JSON-LD and sitemap
    * <lastmod> read. Alias routes carry none. */
   github?: string;

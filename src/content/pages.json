@@ -64,7 +64,8 @@
     "menuLabel": "learning",
     "title": "learning of kine",
     "description": "lessons and study notes from kine",
-    "page": "LearningPage"
+    "page": "LearningPage",
+    "tree": "lessons"
   },
   {
     "path": "/blog",

@@ -4,6 +4,7 @@ import rehypeSanitize from "rehype-sanitize";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 import { Link } from "react-router-dom";
+import { isFileLink } from "@/lib/fileLink";
 import { rehypeYoutubeEmbed } from "@/lib/rehypeYoutubeEmbed";
 import { rehypeHighlightSubset } from "@/lib/rehypeHighlightSubset";
 import { sanitizeSchema } from "@/lib/sanitizeSchema";
@@ -135,6 +136,11 @@ const mdComponents: Components = {
           {label}
         </a>
       );
+    }
+    // A link to a file (a PDF, an image, an archive…) is the browser's
+    // to fetch: routing it would land on the 404 page.
+    if (isFileLink(href)) {
+      return <a href={href}>{label}</a>;
     }
     if (href?.startsWith("/") && !href.startsWith("//")) {
       return <Link to={href}>{label}</Link>;

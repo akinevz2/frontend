@@ -14,11 +14,11 @@ import contactsJson from "./contacts.json";
 import addonsJson from "./addons.json";
 import configsJson from "./configs.json";
 import blogJson from "./blog.json";
+import { registerRoutes } from "./trees";
 import soundcloudJson from "./soundcloud.json";
 import musicExtJson from "./music-ext.json";
 
 export * from "./schema";
-export * from "./learningTree";
 
 /* ------------------------------------------------------------------ includes
  * A content file can embed another content file's window tree with an
@@ -200,4 +200,6 @@ export const configs = resolveIncludes(configsJson as Section);
 export const blog = resolveIncludes(blogJson as Section);
 export const soundcloud = soundcloudJson as SoundCloudData;
 export const musicExt = musicExtJson;
-export * from "./blogDirs";
+registerRoutes(routes);
+export * from "./trees";
+export * from "./learningTree";

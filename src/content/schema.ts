@@ -68,6 +68,22 @@ export type Section = {
   flow?: "diagonal";
 };
 
+/** Whether a parsed .json file IS a page: a Section — a plain object
+ * carrying a heading and/or content. Data files (reports, snapshots)
+ * fail this and are served as ordinary assets, never as pages. The
+ * items inside `content` are not inspected: nesting is validated by
+ * the renderer that mounts it. */
+export function isSection(value: unknown): value is Section {
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return false;
+  const section = value as Record<string, unknown>;
+  if (typeof section.heading === "string") return true;
+  const { content } = section;
+  return (
+    typeof content === "string" || Array.isArray(content) || isSection(content)
+  );
+}
+
 /** A document in src/content/projects/; every project becomes its own route. */
 export type Project = {
   slug: string;
@@ -102,6 +118,13 @@ export type Route = {
   alias?: string;
   /** Menu bar links here instead of `path` (e.g. an in-page section anchor). */
   menuHref?: string;
+  /** Set when the route's path is the ROOT of a served content tree
+   * (a directory under public/ holding pages): the route is then the
+   * tree's landing page, and the tree is served the "lessons" way —
+   * only the page files directly in its root become pages (LessonPage),
+   * deeper directories are include targets. A tree whose root has no
+   * route lists its files instead. */
+  tree?: "lessons";
 };
 
 export type SoundCloudTrack = {

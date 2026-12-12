@@ -96,3 +96,39 @@ test("snapshotFor matches normalized paths and misses aliases", () => {
   assert.equal(snapshotFor(pages, "projects/x"), "<main>x</main>");
   assert.equal(snapshotFor(pages, "/projects/y"), undefined);
 });
+
+test("the sitemap lists every emitted page, and only emitted pages", async () => {
+  const { generateSitemap, routeSitemapEntry, treeSitemapEntry } =
+    await import("../build/sitemap.ts");
+  const route = (extra) => ({
+    path: "/x",
+    title: "t",
+    description: "d",
+    ...extra,
+  });
+  // listed: an ordinary route and a project route with its date
+  assert.deepEqual(routeSitemapEntry(route({ lastModified: "2026-01-02" })), {
+    path: "/x",
+    lastmod: "2026-01-02",
+    changefreq: "daily",
+    priority: "0.7",
+  });
+  // never listed: a redirect alias, the 404 page, a hidden route
+  assert.equal(routeSitemapEntry(route({ alias: "/y" })), undefined);
+  assert.equal(
+    routeSitemapEntry(route({ path: "/404", hidden: true })),
+    undefined,
+  );
+  assert.equal(routeSitemapEntry(route({ hidden: true })), undefined);
+  // every tree page is listed, with its file date
+  const xml = generateSitemap([
+    routeSitemapEntry(route({})),
+    treeSitemapEntry("/gallery/satyr", "2026-12-12"),
+  ]);
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(locs, [
+    "https://akinevz.com/x",
+    "https://akinevz.com/gallery/satyr",
+  ]);
+  assert.match(xml, /<lastmod>2026-12-12<\/lastmod>/);
+});

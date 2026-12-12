@@ -1,7 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createSeoServer } from "../build/prerenderServer.ts";
-import { collectBlogEnv } from "../src/renderer/node.ts";
+import { collectTreeEnv } from "../src/renderer/node.ts";
+
+/** The walk covers every served tree; these tests are about the blog. */
+const inBlog = (path) => path === "/blog" || path.startsWith("/blog/");
+const blogOnly = (env) => ({
+  ...env,
+  dirs: env.dirs.filter((dir) => inBlog(dir.path)),
+  sources: env.sources.filter((source) => inBlog(source.publicPath)),
+});
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -210,8 +218,8 @@ test("every blog post and listed directory renders a snapshot page", async () =>
     const prerender = await server.ssrLoadModule(
       "/src/renderer/snapshot/prerender.tsx",
     );
-    const blog = await server.ssrLoadModule("/src/content/blogDirs.ts");
-    const env = collectBlogEnv(PUBLIC);
+    const blog = await server.ssrLoadModule("/src/content/trees.ts");
+    const env = blogOnly(collectTreeEnv(PUBLIC));
     const pages = prerender.blogSnapshotPages(env);
     const byPath = new Map(pages.map((p) => [p.path, p]));
 
@@ -228,7 +236,7 @@ test("every blog post and listed directory renders a snapshot page", async () =>
     // one page per listed directory (the /blog root is the curated route)
     for (const dir of env.dirs) {
       if (dir.path === "/blog") continue;
-      if (!blog.blogDirListed(dir.path)) continue;
+      if (!blog.dirListed(dir.path)) continue;
       assert.ok(byPath.get(dir.path), `blog dir page: ${dir.path}`);
     }
     assert.equal(
@@ -250,7 +258,7 @@ test("blog post snapshots carry their own file's text", async () => {
     const prerender = await server.ssrLoadModule(
       "/src/renderer/snapshot/prerender.tsx",
     );
-    const env = collectBlogEnv(PUBLIC);
+    const env = blogOnly(collectTreeEnv(PUBLIC));
     const pages = prerender.blogSnapshotPages(env);
     for (const source of env.sources) {
       if (!/\.(md|json)$/i.test(source.publicPath)) continue;
@@ -291,7 +299,7 @@ test("include expansion mirrors the content loader (drift guard)", async () => {
     const real = findSectionByHeading(project.content, "get Usage");
     assert.ok(real, "loader-expanded get-traversal section");
     const env = {
-      ...collectBlogEnv(PUBLIC),
+      ...blogOnly(collectTreeEnv(PUBLIC)),
       includes: content.includeTargets,
     };
     const mine = prerender.targetSection(

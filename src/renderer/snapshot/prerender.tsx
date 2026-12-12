@@ -13,7 +13,6 @@
  */
 import {
   addons,
-  blogDirListing,
   configs,
   contacts,
   blog,
@@ -21,7 +20,14 @@ import {
   projects,
   routes,
   sections,
+  dirListing,
+  dirMeta,
+  postMeta,
   learningLandingSection,
+  lessonRoots,
+  lessonsTree,
+  treeConvention,
+  treeRootOf,
   type Route,
   type Section,
 } from "@/content";
@@ -30,7 +36,7 @@ import { buildProjects } from "@/pages/ProjectsPage";
 import { SITEMAP } from "@/pages/SitemapPage";
 import { wowContent } from "@/pages/WowPage";
 import { renderSnapshotHtml } from "./snapshot.tsx";
-import { mdSection, mdLessonSection, stemOf } from "../includes/mdSection.ts";
+import { mdLessonSection, mdSection, stemOf } from "../includes/mdSection.ts";
 import { techArticleJsonLd } from "../meta/seo.ts";
 import {
   expandSection,
@@ -104,7 +110,9 @@ export function routeContent(
     case "ResumePage":
       return RESUME_SNAPSHOT;
     case "LearningPage":
-      return learningLandingSection();
+      return learningLandingSection(
+        lessonRoots().find((root) => root === route.path) ?? "",
+      );
     case "NotFoundPage":
       return NOT_FOUND_SNAPSHOT;
     default:
@@ -128,168 +136,136 @@ export function routeSnapshotPages(): SnapshotPage[] {
   return pages;
 }
 
-/* ---------------------------------------------------------------- blog
- * /blog/** pages are indexable like every route (user decision): every
- * post file and every listed directory gets a real emitted html page.
- * The build (build/prerender.ts) walks public/blog/ and passes the raw
- * file contents in — the renderer never touches fs.
+/* ------------------------------------------------- served content trees
+ * Every page under a served tree (src/content/trees.ts) is indexable
+ * like a route: each post file, each listed directory and each lesson
+ * gets a real emitted html page. The build (build/routeSkeletonsPlugin)
+ * walks public/ and passes the raw file contents in — the renderer
+ * never touches fs.
  */
 
-export type BlogDirEntry = {
+/** One directory of a tree (the walk's shape, restated here so this
+ * browser-side module never imports the node-only walk). */
+export type DirEntry = {
   path: string;
   files: string[];
+  pages: string[];
   dirs: string[];
 };
 
-/** A raw blog file: the PUBLIC path ("/blog/x.md") plus its text. */
-export type BlogSource = { publicPath: string; text: string };
+/** A raw page file: the PUBLIC path ("/blog/x.md") plus its text. */
+export type SourceFile = { publicPath: string; text: string };
 
-/* The include expansion is the SHARED resolver (src/renderer/includes/
- * resolve.ts) — the copy that used to mirror src/content/index.ts here is
- * deleted; the drift-guard test renders include-carrying routes through
- * BOTH loaders and still asserts they agree. */
-
-export type BlogEnv = {
-  dirs: BlogDirEntry[];
-  sources: BlogSource[];
+export type TreeEnv = {
+  dirs: DirEntry[];
+  sources: SourceFile[];
   /** Include targets discovered from the directives themselves
    * (reference-driven — see src/renderer/includes/resolve.ts). */
   includes: Record<string, IncludeEntry>;
 };
 
+/* The include expansion is the SHARED resolver (src/renderer/includes/
+ * resolve.ts); the drift-guard test renders include-carrying routes
+ * through BOTH loaders and still asserts they agree. */
+
 /** An include target resolved to its expanded Section through the shared
  * resolver — the same resolution the app performs. */
 export function targetSection(
   name: string,
-  env: BlogEnv,
+  env: TreeEnv,
   ancestors: Set<string>,
 ): Section {
   const resolveTarget = makeResolver(env.includes);
   return expandSection(resolveTarget(name), resolveTarget, ancestors);
 }
 
-/** The post page's window tree for one blog file: .md files wrap as an
+/** The page's window tree for one page file: .md files wrap as an
  * mdSection (the leading "# Heading" becomes the page's <h1>); .json
- * posts are their authored Section, includes expanded — the same shapes
- * BlogPostPage fetches and mounts (a .json post renders THAT file, a
- * .md post embeds <path>.md; see src/pages/BlogPostPage.tsx). */
-function postSection(source: BlogSource, env: BlogEnv): Section | null {
+ * pages are their authored Section, includes expanded — the same shapes
+ * BlogPostPage and LessonPage fetch and mount. Every source is a page
+ * file already: the walk lets only markdown and valid Sections through. */
+function pageSection(
+  source: SourceFile,
+  env: TreeEnv,
+  lesson: boolean,
+): Section {
   if (source.publicPath.endsWith(".json")) {
-    const section = JSON.parse(source.text) as Section;
-    return expandSection(section, makeResolver(env.includes));
+    return expandSection(
+      JSON.parse(source.text) as Section,
+      makeResolver(env.includes),
+    );
   }
-  if (!source.publicPath.endsWith(".md")) return null;
-  return mdSection(stemOf(source.publicPath), source.text);
+  const md = lesson ? mdLessonSection : mdSection;
+  return md(stemOf(source.publicPath), source.text);
 }
 
 /** The post's URL path: the public path minus the .md/.json extension. */
-const postPathOf = (source: BlogSource): string =>
+const postPathOf = (source: SourceFile): string =>
   source.publicPath.replace(/\.md$|\.json$/i, "");
 
-/** Whether the extension-less page address of a file is a POST page:
- * files the directory policy treats as posts (md/json — the same
- * extensions resolveRoute's blogDocumentRoute answers for). */
-const isPostSource = (source: BlogSource): boolean =>
-  /\.md$|\.json$/i.test(source.publicPath);
+/** A path's page name: its last segment. */
+const nameOf = (path: string): string =>
+  path.split("/").filter(Boolean).pop() ?? path;
 
-/** Meta conventions reused from the router (src/shell/resolveRoute.ts):
- * posts "«name» | blog of kine" / "«name» from the blog of kine.",
- * directory listings "«name» | blog of kine" / "«name» — the files in
- * this blog directory.". */
-const blogTitle = (name: string) => `${name} | blog of kine`;
-const postDescription = (name: string) => `${name} from the blog of kine.`;
-const dirDescription = (name: string) =>
-  `${name} — the files in this blog directory.`;
-
-/** One snapshot page per blog post file (md/json, every directory — the
- * router addresses any extension-less /blog/** URL as a post page) and
- * per LISTED directory (the BlogDirPage listing; the /blog root is the
- * curated blog route, never a listing). */
-export function blogSnapshotPages(env: BlogEnv): SnapshotPage[] {
+/** One snapshot page per post file and per LISTED directory of every
+ * tree except the lessons trees (lessons below). A tree's root with a
+ * landing route is that route's page, never a listing. Meta comes from
+ * src/content/trees.ts — the same helpers the router uses, so the
+ * snapshot and the app cannot drift. */
+export function blogSnapshotPages(env: TreeEnv): SnapshotPage[] {
   const pages: SnapshotPage[] = [];
-
   for (const source of env.sources) {
-    if (!isPostSource(source)) continue;
-    const section = postSection(source, env);
-    if (!section) continue;
+    if (lessonsTree(treeRootOf(source.publicPath) ?? "")) continue;
     const path = postPathOf(source);
-    const name = path.split("/").filter(Boolean).pop() ?? path;
     pages.push({
       path,
-      title: blogTitle(name),
-      description: postDescription(name),
-      html: renderSnapshotHtml(section),
+      ...postMeta(path),
+      html: renderSnapshotHtml(pageSection(source, env, false)),
     });
   }
-
   for (const dir of env.dirs) {
-    if (dir.path === "/blog") continue; // the curated blog route's page
-    const listing = blogDirListing(dir.path);
+    if (treeConvention(dir.path)) continue; // the landing route's page
+    const listing = dirListing(dir.path);
     if (!listing) continue; // opted-out directory: no listing page
-    const name = dir.path.split("/").filter(Boolean).pop() ?? dir.path;
     pages.push({
       path: dir.path,
-      title: blogTitle(name),
-      description: dirDescription(name),
+      ...dirMeta(dir.path),
       html: renderSnapshotHtml(listing),
     });
   }
-
   return pages;
 }
 
-/* ------------------------------------------------------------- learning
- * /learning/** lesson pages (docs/LEARNING_PLAN.md §8 Phase 2): lessons
- * are the .md/.json files at the ROOT of public/learning/ (deeper
- * directories — resources/ — are include targets, never pages). Every
- * lesson gets a real emitted html page: .md files wrap through the §5
- * lesson convention (hint:/advice:/ref: → nested windows, hints
- * rendered in place); .json lessons are their authored Section, includes
- * expanded. Meta conventions match the blog's ("«name» | learning of
- * kine"); each page carries a TechArticle JSON-LD built ONLY from
- * fields present in the file (the lesson heading).
- */
-
-const LEARNING_ROOT = "/learning";
-
-/** The lesson meta conventions (mirroring the blog's, above). */
-const lessonTitle = (name: string) => `${name} | learning of kine`;
-const lessonDescription = (name: string) =>
-  `${name} — a lesson from the learning of kine.`;
-
-/** The lesson a learning source addresses, or undefined: only root
- * files are lessons (resources/ and any deeper dir are include
- * targets), and non-md/json files are assets. */
-function lessonSection(source: BlogSource, env: BlogEnv): Section | null {
-  const name = source.publicPath.slice(LEARNING_ROOT.length + 1);
-  if (name.includes("/")) return null; // deeper than the root: a resource
-  if (source.publicPath.endsWith(".json")) {
-    const section = JSON.parse(source.text) as Section;
-    return expandSection(section, makeResolver(env.includes));
-  }
-  if (!source.publicPath.endsWith(".md")) return null;
-  return mdLessonSection(stemOf(source.publicPath), source.text);
-}
-
-/** One snapshot page per lesson (with its TechArticle JSON-LD). */
-export function learningSnapshotPages(env: BlogEnv): SnapshotPage[] {
+/** One snapshot page per lesson (with its TechArticle JSON-LD): the
+ * page files directly in a lessons tree's root, .md files wrapped
+ * through the lesson convention (hint:/advice:/ref: → nested windows).
+ * Deeper files of that tree are include targets, never pages. */
+export function learningSnapshotPages(env: TreeEnv): SnapshotPage[] {
   const pages: SnapshotPage[] = [];
-  for (const source of env.sources) {
-    if (!source.publicPath.startsWith(`${LEARNING_ROOT}/`)) continue;
-    const section = lessonSection(source, env);
-    if (!section) continue;
-    const path = source.publicPath.replace(/\.md$|\.json$/i, "");
-    const name = path.split("/").filter(Boolean).pop() ?? path;
-    pages.push({
-      path,
-      title: lessonTitle(name),
-      description: lessonDescription(name),
-      html: renderSnapshotHtml(section),
-      jsonld: techArticleJsonLd({
-        heading: section.heading ?? name,
-        url: new URL(path, SITE_ORIGIN).toString(),
-      }),
-    });
+  for (const treeRoot of lessonRoots()) {
+    const landing = treeConvention(treeRoot);
+    if (!landing) continue;
+    for (const source of env.sources) {
+      const inside = source.publicPath.startsWith(`${treeRoot}/`);
+      const atRoot =
+        inside &&
+        !postPathOf(source)
+          .slice(treeRoot.length + 1)
+          .includes("/");
+      if (!atRoot) continue;
+      const path = postPathOf(source);
+      const section = pageSection(source, env, true);
+      pages.push({
+        path,
+        title: `${nameOf(path)} | ${landing.title}`,
+        description: `${nameOf(path)} — a lesson from ${landing.title}.`,
+        html: renderSnapshotHtml(section),
+        jsonld: techArticleJsonLd({
+          heading: section.heading ?? nameOf(path),
+          url: new URL(path, SITE_ORIGIN).toString(),
+        }),
+      });
+    }
   }
   return pages;
 }

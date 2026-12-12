@@ -1,6 +1,7 @@
 import {
-  blogDirListed,
-  findBlogDir,
+  dirListed,
+  dirPages,
+  findDir,
   type Section,
   type ThemeName,
 } from "@/content";
@@ -10,11 +11,11 @@ import { useLocation } from "react-router-dom";
 import { PageWindows } from "@/window";
 import { stripTrailingSlashes } from "@/lib/slashes";
 
-/** A markdown file from public/blog/, addressed directly by its URL.
+/** A markdown file from a content tree under public/, addressed by its URL.
  *
  * Posts may also be authored as .json Section trees (the same shape the
- * content JSON files use). The parent directory's generated snapshot
- * (src/content/blogDirs.json) tells the two forms apart: a `<name>.json`
+ * content JSON files use). The parent directory's generated walk
+ * (src/content/trees.ts) tells the two forms apart: a `<name>.json`
  * entry in the listing means the address renders THAT file — fetched at
  * runtime and mounted through the same PageWindows tree any authored
  * post uses; everything else embeds the markdown `<path>.md`.
@@ -38,11 +39,11 @@ export const BlogPostPage = () => {
       embed: `${pathname}.md`,
     };
   }, [pathname]);
+  const pathName = decodeURI(pathname).split("/").pop() ?? "";
   const isJson = useMemo(() => {
     const parent =
       stripTrailingSlashes(pathname).replace(/\/[^/]*$/, "") || "/";
-    const base = decodeURI(pathname).split("/").pop() ?? "";
-    return Boolean(findBlogDir(parent)?.files.includes(`${base}.json`));
+    return Boolean(dirPages(parent)?.includes(`${pathName}.json`));
   }, [pathname]);
   const [jsonPost, setJsonPost] = useState<Section | null>(null);
   useEffect(() => {
@@ -65,8 +66,8 @@ export const BlogPostPage = () => {
     };
   }, [isJson, pathname]);
   const parent = stripTrailingSlashes(pathname).replace(/\/[^/]*$/, "") || "/";
-  const parentDir = findBlogDir(parent);
-  const foldsUp = Boolean(parentDir) && blogDirListed(parentDir?.path ?? "");
+  const parentDir = findDir(parent);
+  const foldsUp = Boolean(parentDir && dirListed(parentDir.path));
   // A .md post's embed forces its window expanded; a .json post's tree
   // must read the same way — the root window opens (theme "open" merged
   // into whatever the author set) so its children mount, exactly like

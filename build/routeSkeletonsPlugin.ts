@@ -4,7 +4,11 @@ import type { Plugin } from "vite";
 import { DIST, PUBLIC } from "./env.ts";
 import { withRouteMeta } from "./meta.ts";
 import { loadRoutes, normalizeRoute, type RouteConfig } from "./routes.ts";
-import { generateSitemap } from "./sitemap.ts";
+import {
+  generateSitemap,
+  routeSitemapEntry,
+  treeSitemapEntry,
+} from "./sitemap.ts";
 import {
   generatedBlogPaths,
   injectSnapshot,
@@ -84,11 +88,11 @@ export function routeSkeletonsPlugin(): Plugin {
           "/src/renderer/snapshot/prerender.tsx",
         );
         snapshots = prerender.routeSnapshotPages() as SnapshotPages;
-        // ONE env walk for both served trees: the blog pages and the
-        // learning lessons resolve the same include-discovery closure,
-        // so a lesson's resources and a blog post's includes cannot
-        // drift apart.
-        const env = collectTreeEnv(PUBLIC, ["blog", "learning"]);
+        // ONE walk of public/ for every served tree: the post pages
+        // and the lessons resolve the same include-discovery closure,
+        // so a lesson's resources and a post's includes cannot drift
+        // apart.
+        const env = collectTreeEnv(PUBLIC);
         blogPages = prerender.blogSnapshotPages(env) as SnapshotPages;
         learningPages = prerender.learningSnapshotPages(env) as SnapshotPages;
       } finally {
@@ -142,18 +146,20 @@ export function routeSkeletonsPlugin(): Plugin {
         }
       }
 
-      fs.writeFileSync(
-        path.join(DIST, "sitemap.xml"),
-        generateSitemap(
-          routes,
-          [...blogPages, ...learningPages].map((page) => ({
-            path: page.path,
-            lastmod: blogPathDate(PUBLIC, page.path),
-          })),
+      // The sitemap lists exactly the pages written above: every
+      // indexable route page and every tree page — one source for the
+      // emitted files and their crawl list, so they cannot diverge.
+      const dateOf = (pagePath: string) => blogPathDate(PUBLIC, pagePath);
+      const sitemap = generateSitemap([
+        ...routes.flatMap((route) => {
+          const entry = routeSitemapEntry(route);
+          return entry ? [entry] : [];
+        }),
+        ...[...blogPages, ...learningPages].map((page) =>
+          treeSitemapEntry(page.path, dateOf(page.path)),
         ),
-        "utf-8",
-      );
-
+      ]);
+      fs.writeFileSync(path.join(DIST, "sitemap.xml"), sitemap, "utf-8");
       fs.writeFileSync(
         path.join(DIST, ".generated.json"),
         `${JSON.stringify(

@@ -1,30 +1,20 @@
-/** The blog directory listing is served by build/blogDirsPlugin.ts as a
- * virtual module: a live walk of public/blog/'s subdirectories. There is
- * no snapshot file — the filesystem is the only source (recomputed on
- * dev-server watch changes and at every build). */
-declare module "virtual:blog-dirs" {
-  const blogDirs: {
+/** The served content trees are served by build/contentTreesPlugin.ts
+ * as a virtual module: a live walk of public/ — the name of every
+ * top-level directory holding at least one page file (markdown, or json
+ * that is a valid Section) and the walk of each. No snapshot file and
+ * no list to edit — the filesystem is the only source. */
+declare module "virtual:content-trees" {
+  const contentTrees: {
+    /** Tree names, as directory names ("gallery"). */
+    trees: string[];
     directories: Array<{
       path: string;
       files: string[];
+      pages: string[];
       dirs: string[];
     }>;
   };
-  export default blogDirs;
-}
-
-/** The learning tree listing is served by build/blogDirsPlugin.ts (the
- * same plugin) as a virtual module: a live walk of public/learning/'s
- * directories. No snapshot file — the filesystem is the only source. */
-declare module "virtual:learning-tree" {
-  const learningTree: {
-    directories: Array<{
-      path: string;
-      files: string[];
-      dirs: string[];
-    }>;
-  };
-  export default learningTree;
+  export default contentTrees;
 }
 
 /** The project-file mtimes are served by build/projectMtimesPlugin.ts as

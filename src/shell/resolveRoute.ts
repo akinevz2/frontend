@@ -1,7 +1,12 @@
 import {
-  blogDirFiles,
-  blogDirListed,
-  findBlogDir,
+  treeConvention,
+  dirListed,
+  dirMeta,
+  dirPages,
+  findDir,
+  lessonsTree,
+  postMeta,
+  treeRootOf,
   learningLessonExists,
   routes,
   type Route,
@@ -24,85 +29,69 @@ export function normalizePath(pathname: string): string {
   return routes.some((r) => r.path === lower) ? lower : path;
 }
 
-/** Known asset extensions; anything else under /blog/ is treated as a post page. */
-const BLOG_ASSET =
+/** Known asset extensions; anything else under a content tree is
+ * treated as a page address (a post or a directory listing). */
+const ASSET =
   /\.(md|html?|txt|xml|json|css|js|pdf|png|jpe?g|gif|webp|svg|ico|avif|mp3|mp4|ogg|wav|woff2?)$/i;
 
-const BLOG_PAGE = new RegExp(
-  `^/blog/.+(?<!${BLOG_ASSET.source.slice(2, -1)})$`,
-  "i",
-);
-
-/** Any extension-less /blog/** URL is a post page; the file itself is + .md. */
-function blogDocumentRoute(pathname: string): Route {
-  const name = decodeURI(pathname).split("/").pop() ?? pathname;
+/** Any extension-less content-tree URL is a post page; the file itself
+ * is + .md (or .json). */
+function documentRoute(pathname: string): Route {
   return {
     path: pathname,
-    title: `${name} | blog of kine`,
-    description: `${name} from the blog of kine.`,
+    ...postMeta(pathname),
     page: "BlogPostPage",
     hidden: true,
   };
 }
 
 export function resolveRoute(pathname: string): Route {
-  if (BLOG_PAGE.test(pathname)) {
-    // Every /blog/** address resolves against the filesystem walk
-    // (build/blogDirsPlugin.ts), in order:
-    // 1. a directory → its listing page (or 404 when opted out);
-    // 2. a file (<base>.md or <base>.json) → its post page;
-    // 3. neither → 404. The old fallback embedded "<path>.md" blindly,
-    //    so removed files AND removed directories rendered whatever the
-    //    server's SPA fallback handed back — the site inside itself.
-    const path = normalizePath(pathname);
-    const blogDir = findBlogDir(path);
-    if (blogDir) {
-      if (!blogDirListed(blogDir.path)) return NOT_FOUND;
-      const name =
-        blogDir.path.split("/").filter(Boolean).pop() ?? blogDir.path;
+  const path = normalizePath(pathname);
+  // Which content tree the address sits in (src/content/blogDirs.ts):
+  // every top-level public/ directory holding at least one .md/.json
+  // file is a tree, with no list to edit.
+  const tree = treeRootOf(path);
+  const isRoot = path === tree;
+  // A tree's root with a landing route is that route's page.
+  const landing = isRoot && treeConvention(tree) !== undefined;
+  if (tree && !landing && !ASSET.test(path)) {
+    // A lessons tree addresses LESSONS: only a page file directly in
+    // the tree's root is one — anything deeper is an include target,
+    // and a missing file is a 404, never a blind ".md" fetch.
+    if (lessonsTree(tree)) {
+      if (!learningLessonExists(path)) return NOT_FOUND;
+      const name = decodeURI(pathname).split("/").pop() ?? pathname;
       return {
-        // The NORMALIZED path: the raw pathname may carry a trailing
-        // slash (a redirect lands browsers on it) — the page components
-        // address their files with it verbatim, and "<path>/.md" 404s.
+        // The NORMALIZED path — the lesson page addresses "<path>.md".
         path,
-        title: `${name} | blog of kine`,
-        description: `${name} — the files in this blog directory.`,
-        page: "BlogDirPage",
+        title: `${name} | ${treeConvention(tree)?.title}`,
+        description: `${name} — a lesson from ${treeConvention(tree)?.title}.`,
+        page: "LessonPage",
         hidden: true,
       };
     }
+    // Every other tree address resolves against the filesystem walk
+    // (build/contentTreesPlugin.ts), in order:
+    // 1. a directory → its listing page (or 404 when opted out);
+    // 2. a page file (<base>.md or <base>.json) → its post page;
+    // 3. neither → 404 — never whatever the server's SPA fallback
+    //    hands back (the site inside itself).
+    const dir = findDir(path);
+    if (dir) {
+      if (!dirListed(dir.path)) return NOT_FOUND;
+      // The NORMALIZED path: the raw pathname may carry a trailing
+      // slash (a redirect lands browsers on it) — the page components
+      // address their files with it verbatim, and "<path>/.md" 404s.
+      return { path, ...dirMeta(dir.path), page: "BlogDirPage", hidden: true };
+    }
     const parent = stripTrailingSlashes(path).replace(/\/[^/]*$/, "") || "/";
     const base = path.split("/").pop() ?? "";
-    const files = blogDirFiles(parent);
-    // The parent of any /blog/** address is /blog or a walk-known
+    const pages = dirPages(parent);
+    // The parent of any tree address is the tree root or a walk-known
     // subdirectory; an unknown parent means a missing ancestor — 404.
-    if (
-      !files ||
-      (!files.includes(`${base}.md`) && !files.includes(`${base}.json`))
-    )
+    if (!pages?.includes(`${base}.md`) && !pages?.includes(`${base}.json`))
       return NOT_FOUND;
-    // The NORMALIZED path: the raw pathname may carry a trailing slash
-    // (a redirect lands browsers on it) — the page component addresses
-    // its files with it verbatim, and "<path>/.md" 404s.
-    return blogDocumentRoute(path);
-  }
-  const path = normalizePath(pathname);
-  // /learning/<slug> addresses a lesson the same way the blog addresses
-  // a post: the file must exist at the learning ROOT (the generated
-  // walk answers; resources/ never holds lessons) — otherwise 404,
-  // never a blind ".md" fetch (see the blog branch above).
-  if (path.startsWith("/learning/")) {
-    if (!learningLessonExists(path)) return NOT_FOUND;
-    const name = decodeURI(pathname).split("/").pop() ?? pathname;
-    return {
-      // The NORMALIZED path — same trailing-slash discipline as the
-      // blog branch above (the lesson page addresses "<path>.md").
-      path,
-      title: `${name} | learning of kine`,
-      description: `${name} — a lesson from the learning of kine.`,
-      page: "LessonPage",
-      hidden: true,
-    };
+    return documentRoute(path);
   }
   const route = routes.find((r) => r.path === path);
   return route ?? NOT_FOUND;

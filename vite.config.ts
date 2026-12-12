@@ -10,7 +10,7 @@ import {
   SECURITY_HEADERS,
 } from "./build/env.ts";
 import { blogDocumentsPlugin } from "./build/blogDocumentsPlugin.ts";
-import { blogDirsPlugin } from "./build/blogDirsPlugin.ts";
+import { contentTreesPlugin } from "./build/contentTreesPlugin.ts";
 import { cssSourceMapCommentPlugin } from "./build/cssSourceMapCommentPlugin.ts";
 import { routeSkeletonsPlugin } from "./build/routeSkeletonsPlugin.ts";
 import { projectMtimesPlugin } from "./build/projectMtimesPlugin.ts";
@@ -35,7 +35,7 @@ export default defineConfig({
   plugins: [
     react(),
     blogDocumentsPlugin(),
-    blogDirsPlugin(),
+    contentTreesPlugin(),
     routeSkeletonsPlugin(),
     projectMtimesPlugin(path.resolve(ROOT, "src/content/projects")),
     contentTargetsPlugin(PUBLIC, path.resolve(ROOT, "src/content")),

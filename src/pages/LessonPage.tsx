@@ -1,5 +1,6 @@
 import {
   learningLessonExists,
+  treeRootOf,
   learningLessonExtension,
   type Section,
   type ThemeName,
@@ -112,13 +113,16 @@ export const LessonPage = () => {
       {...(lesson.flow === "diagonal" ? { "data-flow": "diagonal" } : {})}
     >
       {/* The leave-on-close fold (§7.4-adjacent, author request): ✕ and
-          minimize on a lesson's top-level windows navigate to /learning
+          minimize on a lesson's top-level windows navigate to the
+          tree's landing
           — the same behaviour a blog post's fold-up and the projects
           page's leave-on-close already have (the store's `onLeave`
           mechanism, not a special case). */}
       <PageWindows
         content={lesson}
-        onLeave={() => dispatch("app:navigate", { to: "/learning" })}
+        onLeave={() =>
+          dispatch("app:navigate", { to: treeRootOf(lessonPath) ?? "/" })
+        }
       >
         <LessonSummon containerRef={containerRef} />
       </PageWindows>
