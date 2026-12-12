@@ -267,7 +267,7 @@ export function Window({ node }: { node: WindowNode }) {
   // then aims the fresh print at the top row (scroll-margin-top keeps
   // the menu bar clear) — expansion grows the document by the image's
   // full height, and without the aim the reader loses their place
-  // (the scroll-up report). Smooth, once per expansion change. The
+  // (the scroll-up report). Re-aimed while the print grows, below. The
   // expansion expression repeats the `expanded` computation below
   // (hooks live above the closed/heading early-returns; hooks never
   // sit behind a conditional return).
@@ -281,10 +281,43 @@ export function Window({ node }: { node: WindowNode }) {
     summoned;
   useEffect(() => {
     if (!figureAim || !figureExpanded || flags.minimized) return;
-    const raf = requestAnimationFrame(() =>
-      windowRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-    );
-    return () => cancelAnimationFrame(raf);
+    let live = true;
+    let timer = 0;
+    // The aim: the window's top row (scroll-margin-top keeps the menu
+    // bar clear). The document is still GROWING around a fresh figure —
+    // the sheet is a short loading strip now and gains the image's full
+    // height later — so one scroll aims at a document that is often too
+    // short to scroll far enough, and the printed image then lands
+    // below the fold. Re-aim on every tick while the print grows, only
+    // when the window has drifted off its row (the browser's own
+    // scroll anchoring does part of the work). The reader's own scroll
+    // ends the aim: their place wins over the choreography.
+    const aim = () => {
+      const el = windowRef.current;
+      if (!el) return;
+      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      if (Math.abs(el.getBoundingClientRect().top - margin) > 4)
+        el.scrollIntoView({ behavior: "instant", block: "start" });
+    };
+    const stop = () => {
+      live = false;
+      window.clearInterval(timer);
+    };
+    const raf = requestAnimationFrame(() => {
+      if (!live) return;
+      aim();
+      timer = window.setInterval(() => live && aim(), 100);
+      // the print (load + 1 s) is long over by then
+      window.setTimeout(stop, 4000);
+    });
+    for (const event of ["wheel", "touchstart", "keydown"])
+      window.addEventListener(event, stop, { passive: true });
+    return () => {
+      stop();
+      cancelAnimationFrame(raf);
+      for (const event of ["wheel", "touchstart", "keydown"])
+        window.removeEventListener(event, stop);
+    };
     // deps intentionally narrow: the aim fires on EXPANSION, not on
     // every flag churn (the exhaustive-deps rule isn't registered in
     // this eslint config — see the codebase's other effect sites).
