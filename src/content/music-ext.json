@@ -4,6 +4,14 @@
     "url": "https://open.spotify.com/playlist/37i9dQZF1E4wKvWh4nD0jI?si=Z9dVMSkpR0S0GNTLcWAGZQ"
   },
   {
+    "title": "kine (Spotify)",
+    "url": "https://open.spotify.com/user/pzugbug"
+  },
+  {
+    "title": "a kine (Spotify)",
+    "url": "https://open.spotify.com/user/315fcggtm7ahzt5lnrp5phisu63a"
+  },
+  {
     "title": "We Bow Down Before Your Cross - Himn",
     "url": "https://open.spotify.com/track/0zkH7gYZLAUAIVBi1G1BS1"
   },
@@ -56,8 +64,8 @@
         "url": "https://www.youtube.com/watch?v=hgISJPPpzxA&list=PLAOwLA0fz3HTUFtCJGmK-TfUBNsqo_42G"
       },
       {
-	"heading": "More available on my youtube account",
-	"link": "https://youtube.com/@akinevz/playlists"
+        "title": "More available on my youtube account",
+        "url": "https://youtube.com/@akinevz/playlists"
       }
     ]
   },
@@ -115,20 +123,20 @@
         "heading": "More...",
         "content": [
           {
-            "heading": "Heyoka - Bass Spalls",
-            "link": "https://www.youtube.com/watch?v=3sSF5zx5c0g"
+            "title": "Heyoka - Bass Spalls",
+            "url": "https://www.youtube.com/watch?v=3sSF5zx5c0g"
           },
           {
-            "heading": "Heyoka - Lazy Bass",
-            "link": "https://www.youtube.com/watch?v=eO_74YtQGgY"
+            "title": "Heyoka - Lazy Bass",
+            "url": "https://www.youtube.com/watch?v=eO_74YtQGgY"
           },
           {
-            "heading": "Heyoka - Purgatory Dub",
-            "link": "https://www.youtube.com/watch?v=534pLF5HJwE"
+            "title": "Heyoka - Purgatory Dub",
+            "url": "https://www.youtube.com/watch?v=534pLF5HJwE"
           },
           {
-            "heading": "Heyoka - Squishy Dub",
-            "link": "https://www.youtube.com/watch?v=YFjGatVuDJ8"
+            "title": "Heyoka - Squishy Dub",
+            "url": "https://www.youtube.com/watch?v=YFjGatVuDJ8"
           }
         ]
       }
