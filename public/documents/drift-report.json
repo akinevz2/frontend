@@ -1,6 +1,6 @@
 {
   "baselineUrl": "https://akinevz.com/checksums.txt",
-  "generatedAt": "2026-12-12T00:26:32.203Z",
+  "generatedAt": "2026-12-13T09:20:51.330Z",
   "mutablePaths": [
     "blog/",
     "stories/",
@@ -66,6 +66,8 @@
     "blog/random/branch/index.html",
     "blog/random/cpus.html",
     "blog/random/cpus/index.html",
+    "blog/random/cpus_update.v1.html",
+    "blog/random/cpus_update.v1/index.html",
     "blog/random/gdiff.html",
     "blog/random/gdiff/index.html",
     "blog/random/good-will-value-aims.html",
@@ -209,23 +211,6 @@
   "rehashOnly": [],
   "liveMatchCount": 0,
   "liveMatched": [],
-  "softMutableCount": 4,
-  "softMutable": [
-    {
-      "relPath": "gallery/satyr.md",
-      "status": "NEW"
-    },
-    {
-      "relPath": "images/40535-wildspawn-satyr.jpg",
-      "status": "NEW"
-    },
-    {
-      "relPath": "images/Corrupted_Druid_Satyr_concept.jpg",
-      "status": "NEW"
-    },
-    {
-      "relPath": "images/Satyr.jpg",
-      "status": "NEW"
-    }
-  ]
+  "softMutableCount": 0,
+  "softMutable": []
 }
