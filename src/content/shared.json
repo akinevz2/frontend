@@ -43,7 +43,7 @@
 
   "public/blog/archive/": ["*.md"],
   "public/blog/archive/noise/": ["*.md"],
-  "public/blog/archive/references/": ["*.md"],
+  "public/blog/archive/references/": null,
 
   "public/blog/random/": ["*.md"],
   "public/blog/releases/": ["*.md"],
@@ -56,6 +56,8 @@
   "build/": null,
 
   "scripts/": null,
+
+  "deploy/": null,
 
   "admin/": [
     "*.cs",

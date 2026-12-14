@@ -119,7 +119,7 @@ test("every directory under public/ with a page file is served the same way", as
     // a tree whose root has a route serves that route as its landing
     assert.equal(resolveRoute("/blog").page, "BlogPage");
     assert.equal(resolveRoute("/blog/random").page, "BlogDirPage");
-    assert.equal(resolveRoute("/blog/1st").title, "1st | blog of kine");
+    assert.equal(resolveRoute("/blog/archive/1st").title, "1st | blog of kine");
 
     // a tree declared `tree: "lessons"` serves only its root files
     assert.equal(resolveRoute("/learning").page, "LearningPage");
@@ -163,12 +163,18 @@ test("a directory listing links files directly and only page files as pages", as
   const server = await createSeoServer();
   try {
     const { dirListing } = await server.ssrLoadModule("/src/content/trees.ts");
-    const listing = JSON.stringify(dirListing("/blog"));
+    const listing = JSON.stringify(dirListing("/blog/archive"));
     // a page file links without its extension
-    assert.ok(listing.includes("](/blog/1st)"), "post link");
-    assert.ok(!listing.includes("/blog/1st.md"), "no raw link to a page file");
+    assert.ok(listing.includes("](/blog/archive/1st)"), "post link");
+    assert.ok(
+      !listing.includes("/blog/archive/1st.md"),
+      "no raw link to a page file",
+    );
     // a file that is not a page keeps its name and links directly
-    assert.ok(listing.includes("](/blog/exhausted.txt)"), "raw file link");
+    assert.ok(
+      listing.includes("](/blog/archive/exhausted.txt)"),
+      "raw file link",
+    );
   } finally {
     await server.close();
   }
