@@ -210,11 +210,8 @@ const mdHref = (href: string): string =>
     .map((segment) => encodeURIComponent(segment))
     .join("/");
 
-/** A link label with markdown metacharacters escaped. */
-const mdLabel = (label: string): string =>
-  label
-    .replace(/\\/g, "\\\\")
-    .replace(/[[\]]/g, "\\$&");
+/** A link label with its brackets escaped. */
+const mdLabel = (label: string): string => label.replace(/[[\]]/g, "\\$&");
 
 /** The listing window for the directory a pathname addresses: one root
  * window (the directory's name, expanded) whose content is a markdown
