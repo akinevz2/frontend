@@ -1,6 +1,6 @@
 {
   "baselineUrl": "https://akinevz.com/checksums.txt",
-  "generatedAt": "2026-12-13T09:20:51.330Z",
+  "generatedAt": "2026-12-13T23:58:16.061Z",
   "mutablePaths": [
     "blog/",
     "stories/",
@@ -83,6 +83,8 @@
     "blog/random/mum-can-we-have-an-os/index.html",
     "blog/random/opencode-ult.html",
     "blog/random/opencode-ult/index.html",
+    "blog/random/work-for-soundcloud.html",
+    "blog/random/work-for-soundcloud/index.html",
     "blog/releases.html",
     "blog/releases/doftiles_snapshots.html",
     "blog/releases/doftiles_snapshots/index.html",
