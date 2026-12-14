@@ -77,5 +77,8 @@
   "homepage": "https://akinevz.com",
   "bugs": {
     "url": "https://github.com/akinevz2/frontend/issues"
+  },
+  "allowScripts": {
+    "core-js@3.51.0": true
   }
 }
