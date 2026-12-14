@@ -23,7 +23,7 @@
     "push": "git push origin main",
     "preview": "vite preview --host 127.0.0.1 --port 8086",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
-    "lint": "prettier --write \"src/**/*.{ts,tsx}\" && eslint ./src --ext .ts,.tsx",
+    "lint": "prettier --write --log-level warn \"src/**/*.{ts,tsx}\" && eslint ./src --ext .ts,.tsx",
     "test": "node --import tsx --test",
     "test:watch": "node --test --watch",
     "check:audit": "npm_config_allow_scripts= npm audit --audit-level=low",
