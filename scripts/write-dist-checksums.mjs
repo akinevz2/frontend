@@ -33,10 +33,8 @@ import {
 } from "./asset-reference.mjs";
 import {
   DECLARED_MUTABLE_PATHS,
-  MUTABLE_PATHS,
-  TRUSTED_PREFIXES,
+  TRUSTED_PATHS,
   TRUSTED_ROOT_FILES,
-  TRUSTED_ASSET_PATTERNS,
   isTrustedPath,
 } from "./trusted-assets.mjs";
 import {
@@ -533,15 +531,9 @@ async function run() {
     {
       baselineUrl: REMOTE_CHECKSUMS_URL,
       generatedAt: new Date().toISOString(),
-      // trustedPaths ⊇ mutablePaths ⊇ generatedPaths
-      trustedPaths: [
-        ...TRUSTED_PREFIXES,
-        ...TRUSTED_ROOT_FILES,
-        ...TRUSTED_ASSET_PATTERNS,
-        ...DECLARED_MUTABLE_PATHS,
-        ...[...generatedPaths].sort(),
-      ],
-      mutablePaths: [...MUTABLE_PATHS, ...[...generatedPaths].sort()],
+      // trustedPaths: directory tree + file globs + declared resources
+      // generatedPaths: auto-declared by the build (NOT duplicated above)
+      trustedPaths: [...TRUSTED_PATHS],
       generatedPaths: [...generatedPaths].sort(),
       fontCdn,
       violationCount: driftViolations.length,

@@ -15,12 +15,13 @@ test("blog post artifacts are mutable, so new posts are never drift", () => {
   assert.equal(isMutablePath("stories/1.md"), true);
 });
 
-test("blog pages are not hand-listed anymore", () => {
-  // generated pages (blog.html, webuser/index.html, ...) are auto-marked
-  // mutable via dist/.generated.json, emitted by routeSkeletonsPlugin —
-  // see test/route-skeletons.test.js
-  assert.equal(isMutablePath("blog.html"), false);
-  assert.equal(isMutablePath("webuser/index.html"), false);
+test("generated pages match file globs (trusted via extension, not hand-listed)", () => {
+  // generated pages like blog.html match *.html — trusted via the
+  // auto-discovered file glob, no hand-listing needed.
+  assert.equal(isMutablePath("blog.html"), true);
+  assert.equal(isMutablePath("webuser/index.html"), true);
+  // paths with no matching glob or directory are untrusted
+  assert.equal(isMutablePath("webuser/data.conf"), false);
 });
 
 test("LFS and self-referential artifacts are mutable", () => {
@@ -37,12 +38,13 @@ test("vite-emitted bundles are mutable (rebuild noise)", () => {
   assert.equal(isMutablePath("assets/toastify-DVtug25g.css"), true);
 });
 
-test("public/ root files are trusted; unknown paths are not", () => {
-  // public/ root files are trusted (auto-discovered)
+test("public/ root files are trusted; dotfiles and unknown paths are not", () => {
   assert.equal(isMutablePath("spinner.svg"), true);
   assert.equal(isMutablePath("loading.css"), true);
   assert.equal(isMutablePath("favicon.ico"), true);
-  // files not in public/ are untrusted
-  assert.equal(isMutablePath("configs.html"), false);
+  // dotfiles are immediately untrusted
+  assert.equal(isMutablePath(".env"), false);
+  assert.equal(isMutablePath("blog/.hidden"), false);
+  // files not matching any glob or directory are untrusted
   assert.equal(isMutablePath("stray.conf"), false);
 });

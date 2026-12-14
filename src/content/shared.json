@@ -1,0 +1,88 @@
+{
+  "src/": ["*.tsx", "*.d.ts"],
+  "src/content/": ["*.json", "*.ts"],
+  "src/lib/": ["*.ts"],
+  "src/pages/": ["*.ts"],
+  "src/renderer/": ["*.ts", "README.md"],
+  "src/renderer/includes/": ["*.ts"],
+  "src/renderer/meta/": ["*.ts"],
+  "src/renderer/snapshot/": ["*.tsx"],
+  "src/renderer/sources/": ["*.ts"],
+  "src/shell/": ["*.ts"],
+  "src/styles/": ["*.css"],
+  "src/themes/pageSlide/": ["*.ts", "pageSlide.css"],
+  "src/window/": ["*.ts", "*.tsx"],
+
+  "test/": ["*.js", "*.mjs"],
+
+  "public/": [
+    "*.css",
+    "*.gif",
+    "*.html",
+    "*.ico",
+    "*.jpg",
+    "*.json",
+    "*.mp3",
+    "*.mp4",
+    "*.ogg",
+    "*.old",
+    "*.pdf",
+    "*.png",
+    "*.pptx",
+    "*.svg",
+    "*.TTF",
+    "*.txt",
+    "*.wav",
+    "*.webp",
+    "classic.zip",
+    "dist.*",
+    "favicon.ico",
+    "forever.zip",
+    "tbc.zip"
+  ],
+
+  "public/blog/archive/": ["*.md"],
+  "public/blog/archive/noise/": ["*.md"],
+  "public/blog/archive/references/": ["*.md"],
+
+  "public/blog/random/": ["*.md"],
+  "public/blog/releases/": ["*.md"],
+
+  "public/gallery/": ["*.md"],
+  "public/images/": ["*.md"],
+  "public/learning/": ["*.md"],
+  "public/stories/": ["*.md"],
+
+  "build/": null,
+
+  "scripts/": null,
+
+  "admin/": [
+    "*.cs",
+    "*.csproj",
+    "*.json",
+    "*.md",
+    "*.py",
+    "*.sh",
+    "Dockerfile",
+    "Makefile"
+  ],
+  "admin/deploy/": ["*.conf", "*.env", "*.service", "*.sh"],
+  "admin/frontend/": ["*.html", "*.json", "*.ts"],
+  "admin/frontend/src/": ["*.css", "*.ts", "*.tsx"],
+  "admin/Models/": ["*.cs"],
+  "admin/Services/": ["*.cs"],
+
+  "aws/": null,
+
+  ".github/": ["*.md", "*.yml"],
+  ".github/skills/": null,
+  ".github/workflows/": ["*.yml"],
+
+  "xp.css/": null,
+  "node_modules/": null,
+  ".opencode/": null,
+  "dist/": null,
+  "dist-ssr/": null,
+  "docs/": null
+}
