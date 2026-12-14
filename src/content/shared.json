@@ -13,7 +13,7 @@
   "src/themes/pageSlide/": ["*.ts", "pageSlide.css"],
   "src/window/": ["*.ts", "*.tsx"],
 
-  "test/": ["*.js", "*.mjs"],
+  "test/": ["*.js"],
 
   "public/": [
     "*.css",
