@@ -37,10 +37,12 @@ test("vite-emitted bundles are mutable (rebuild noise)", () => {
   assert.equal(isMutablePath("assets/toastify-DVtug25g.css"), true);
 });
 
-test("stable non-blog artifacts are not mutable", () => {
+test("public/ root files are trusted; unknown paths are not", () => {
+  // public/ root files are trusted (auto-discovered)
+  assert.equal(isMutablePath("spinner.svg"), true);
+  assert.equal(isMutablePath("loading.css"), true);
+  assert.equal(isMutablePath("favicon.ico"), true);
+  // files not in public/ are untrusted
   assert.equal(isMutablePath("configs.html"), false);
-  assert.equal(isMutablePath("spinner.svg"), false);
-  // public/-copied css lands at the dist ROOT, not in assets/ — only
-  // vite-emitted bundles under assets/ are mutable.
-  assert.equal(isMutablePath("loading.css"), false);
+  assert.equal(isMutablePath("stray.conf"), false);
 });

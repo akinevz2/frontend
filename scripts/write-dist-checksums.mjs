@@ -31,7 +31,14 @@ import {
   canonicalizeAssetRefs,
   isCanonicalizablePath,
 } from "./asset-reference.mjs";
-import { DECLARED_MUTABLE_PATHS, isTrustedPath } from "./trusted-assets.mjs";
+import {
+  DECLARED_MUTABLE_PATHS,
+  MUTABLE_PATHS,
+  TRUSTED_PREFIXES,
+  TRUSTED_ROOT_FILES,
+  TRUSTED_ASSET_PATTERNS,
+  isTrustedPath,
+} from "./trusted-assets.mjs";
 import {
   checkRemoteAvailability,
   extractFallbackRefs,
@@ -318,7 +325,11 @@ async function run() {
   let cacheMisses = 0;
   const statsByPath = new Map();
 
-  const declaredSet = new Set([...DECLARED_MUTABLE_PATHS, ...generatedPaths]);
+  const declaredSet = new Set([
+    ...DECLARED_MUTABLE_PATHS,
+    ...TRUSTED_ROOT_FILES,
+    ...generatedPaths,
+  ]);
 
   for (const filePath of files.sort()) {
     // Skip the manifest file itself and the generated-artifact manifest so
@@ -522,7 +533,15 @@ async function run() {
     {
       baselineUrl: REMOTE_CHECKSUMS_URL,
       generatedAt: new Date().toISOString(),
-      trustedPaths: [...DECLARED_MUTABLE_PATHS],
+      // trustedPaths ⊇ mutablePaths ⊇ generatedPaths
+      trustedPaths: [
+        ...TRUSTED_PREFIXES,
+        ...TRUSTED_ROOT_FILES,
+        ...TRUSTED_ASSET_PATTERNS,
+        ...DECLARED_MUTABLE_PATHS,
+        ...[...generatedPaths].sort(),
+      ],
+      mutablePaths: [...MUTABLE_PATHS, ...[...generatedPaths].sort()],
       generatedPaths: [...generatedPaths].sort(),
       fontCdn,
       violationCount: driftViolations.length,
