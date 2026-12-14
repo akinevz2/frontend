@@ -1,6 +1,7 @@
 # Large downloadable addon packs served at runtime from public/.
 # Excluded from the npm tarball to keep it under the registry's
 # payload limit (~342 MB of the tarball).
+public/dist.7z
 public/classic.zip
 public/tbc.zip
 public/forever.zip
