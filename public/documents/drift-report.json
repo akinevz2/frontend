@@ -1,6 +1,6 @@
 {
   "baselineUrl": "https://akinevz.com/checksums.txt",
-  "generatedAt": "2026-12-14T07:59:23.565Z",
+  "generatedAt": "2026-12-14T08:21:31.990Z",
   "trustedPaths": [
     "addons/",
     "blog/",
@@ -239,7 +239,7 @@
     "wow/index.html"
   ],
   "fontCdn": {
-    "checkedAt": "2026-12-14T07:59:23.565Z",
+    "checkedAt": "2026-12-14T08:21:31.988Z",
     "remoteReferenced": 34,
     "remoteUnavailable": [],
     "fallbackDeployed": false,
