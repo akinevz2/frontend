@@ -38,6 +38,6 @@ export async function createSeoServer(): Promise<ViteDevServer> {
       contentTargetsPlugin(PUBLIC, path.resolve(ROOT, "src/content")),
       projectMtimesPlugin(path.resolve(ROOT, "src/content/projects")),
     ],
-    server: { middlewareMode: true, hmr: false },
+    server: { middlewareMode: true, hmr: false, ws: false },
   });
 }
