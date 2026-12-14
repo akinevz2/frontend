@@ -1,10 +1,20 @@
 # User has answered your question
 
+```c
 Claude Opus 4.6 attempts reasoning activation:
+```
 
-> "src/themes/ is null but src/themes/pageSlide/ has patterns. Should src/themes/ be [] instead of null (so children are walked), or should pageSlide/ be removed from the manifest and left unverified?"="[] is not allowed - must prove presence of null set, null indicates early termination as a
-> known trusted and unverifiable directory, undefined (not present) is a fall-through case, does not expand or declare any set, unless inheriting from parent - while therefore -> if files are found not covered by a set, they're unverified, but if nested subfolder contains a filter, the null filter
-> is expanded to specialisation carried by the subfolder, allowing non-nil assertions to be made by the within contained files that must declare set membership". You can now continue with the user's answers in mind.
+> "src/themes/ is null but src/themes/pageSlide/ has patterns. Should
+> src/themes/ be [] instead of null (so children are walked), or should
+> pageSlide/ be removed from the manifest and left unverified?"="[] is not
+> allowed - must prove presence of null set, null indicates early termination
+> as a known trusted and unverifiable directory, undefined (not present) is a
+> fall-through case, does not expand or declare any set, unless inheriting from
+> parent - while therefore -> if files are found not covered by a set, they're
+> unverified, but if nested subfolder contains a filter, the null filter is
+> expanded to specialisation carried by the subfolder, allowing non-nil
+> assertions to be made by the within contained files that must declare set
+> membership". You can now continue with the user's answers in mind.
 
 ## User proceeds to interrupt the model before damage-dealing tools are validated by the runtime
 
