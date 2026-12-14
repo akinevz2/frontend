@@ -22,6 +22,7 @@ import {
   mkdir,
   readdir,
   readFile,
+  stat,
   writeFile,
 } from "node:fs/promises";
 import { dirname, relative, resolve } from "node:path";
@@ -30,7 +31,12 @@ import {
   canonicalizeAssetRefs,
   isCanonicalizablePath,
 } from "./asset-reference.mjs";
-import { isMutablePath, MUTABLE_PATH_SET } from "./mutable-assets.mjs";
+import { DECLARED_MUTABLE_PATHS, isTrustedPath } from "./trusted-assets.mjs";
+import {
+  checkRemoteAvailability,
+  extractFallbackRefs,
+  extractFontRefs,
+} from "./font-cdn.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -40,6 +46,57 @@ const publicRoot = resolve(projectRoot, "public");
 const distChecksumsPath = resolve(distRoot, "checksums.txt");
 const publicChecksumsPath = resolve(publicRoot, "checksums.txt");
 const generatedManifestPath = resolve(distRoot, ".generated.json");
+
+/**
+ * Digest cache: re-hashing the full ~370 MB dist/ tree on every build
+ * dominated the checksum step.  The cache maps a relative path to the
+ * digest of its bytes keyed by (size, mtimeMs) — identical stat signals
+ * mean the bytes cannot have changed since the last run, so the digest
+ * is reused instead of recomputed.  Invalidates automatically whenever
+ * vite rebuilds or rewrites a file (new size or mtime).  Stored under
+ * node_modules/.cache/ so it never reaches git or the deployed site.
+ */
+const digestCacheDir = resolve(projectRoot, "node_modules", ".cache");
+const digestCachePath = resolve(digestCacheDir, "dist-digests.json");
+
+async function loadDigestCache() {
+  try {
+    const parsed = JSON.parse(await readFile(digestCachePath, "utf8"));
+    if (
+      parsed === null ||
+      typeof parsed !== "object" ||
+      Array.isArray(parsed)
+    ) {
+      return new Map();
+    }
+    return new Map(Object.entries(parsed));
+  } catch {
+    return new Map();
+  }
+}
+
+async function saveDigestCache(cache) {
+  await mkdir(digestCacheDir, { recursive: true });
+  await writeFile(
+    digestCachePath,
+    `${JSON.stringify(Object.fromEntries(cache), null, 2)}\n`,
+    "utf8",
+  );
+}
+
+/**
+ * Digest a file, reusing the cached digest when (size, mtimeMs) match.
+ * Returns null when the cache entry is stale — the caller hashes it and
+ * refreshes the entry.
+ */
+async function cachedSha256(filePath, cache, stat) {
+  const key = relative(distRoot, filePath).replace(/\\/g, "/");
+  const cached = cache.get(key);
+  if (cached && cached.size === stat.size && cached.mtimeMs === stat.mtimeMs) {
+    return cached.digest;
+  }
+  return null;
+}
 
 /**
  * Sidecar written next to `checksums.txt` capturing any STABLE-invariant
@@ -93,10 +150,6 @@ async function walk(dirPath) {
   }
 
   return files;
-}
-
-async function sha256Text(text) {
-  return createHash("sha256").update(text).digest("hex");
 }
 
 /**
@@ -256,11 +309,16 @@ async function run() {
   const generatedPaths = await readGeneratedPaths();
   await walkPublic();
   const rows = [];
-  let index = 0;
   const driftViolations = [];
   const rehashOnly = [];
   const liveMatched = [];
   const liveCounterparts = new Map();
+  const digestCache = await loadDigestCache();
+  let cacheHits = 0;
+  let cacheMisses = 0;
+  const statsByPath = new Map();
+
+  const declaredSet = new Set([...DECLARED_MUTABLE_PATHS, ...generatedPaths]);
 
   for (const filePath of files.sort()) {
     // Skip the manifest file itself and the generated-artifact manifest so
@@ -269,9 +327,25 @@ async function run() {
       continue;
     }
 
-    const localText = await readFile(filePath, "utf8");
-    const digest = await sha256Text(localText);
     const relPath = relative(distRoot, filePath).replace(/\\/g, "/");
+    const stat_ = await stat(filePath);
+    const cachedDigest = await cachedSha256(filePath, digestCache, stat_);
+    const digest =
+      cachedDigest ??
+      createHash("sha256")
+        .update(await readFile(filePath, "utf8"))
+        .digest("hex");
+    if (cachedDigest) {
+      cacheHits += 1;
+    } else {
+      cacheMisses += 1;
+      digestCache.set(relPath, {
+        size: stat_.size,
+        mtimeMs: stat_.mtimeMs,
+        digest,
+      });
+    }
+
     const previous = existing.get(relPath);
     const status = !previous
       ? "NEW"
@@ -279,31 +353,22 @@ async function run() {
         ? "STABLE"
         : "CHANGED";
     const generated = generatedPaths.has(relPath);
-    const mutable = generated || isMutablePath(relPath);
-    const tag = generated ? " (generated)" : mutable ? " (mutable)" : "";
-    index += 1;
+    const trusted = generated || isTrustedPath(relPath);
 
-    process.stdout.write(
-      `${String(index).padStart(3, "0")}. [${status}] ${relPath}${tag}\n` +
-        `     prev: ${previous ?? "(none)"}\n` +
-        `     next: ${digest}\n`,
-    );
+    rows.push(`${digest}  ${relPath}`);
+    statsByPath.set(relPath, { digest, status, trusted, generated });
 
-    // Drift gate: a non-mutable artifact MUST be STABLE relative to the
-    // remote baseline.  A mutable artifact may be STABLE, CHANGED, or NEW.
-    //
-    // Rebuild noise is resolved against the live deployment before it is
-    // counted as a violation: Vite re-injects content-hashed asset refs
-    // into every HTML entry page, and the baseline manifest can lag the
-    // live site, so raw byte comparison alone reports false drift.
-    if (!mutable && status !== "STABLE") {
+    // Drift gate: an untrusted artifact MUST be STABLE relative to the
+    // remote baseline.  A trusted artifact may be STABLE, CHANGED, or NEW.
+    if (!trusted && status !== "STABLE") {
       if (publicSourcedPaths.has(relPath)) {
-        // Soft-mutable: public/-sourced artifact is NEW/CHANGED.  List
-        // it, never gate on it — new public entries cannot be verified
-        // against the baseline because they don't exist there yet.
+        // Soft-trusted-reconciliation: public/-sourced artifact is
+        // NEW/CHANGED.  List it, never gate on it — new public entries
+        // cannot be verified against the baseline because they don't
+        // exist there yet.
         softMutableViolations.push({ relPath, status });
-        process.stdout.write(`     drift: soft-mutable (public/, listed)\n`);
       } else {
+        const localText = await readFile(filePath, "utf8");
         const liveText = await fetchLiveCounterpart(relPath, liveCounterparts);
         const drift = classifyDrift({ relPath, localText, liveText });
 
@@ -321,12 +386,132 @@ async function run() {
         } else {
           liveMatched.push(relPath);
         }
-
-        process.stdout.write(`     drift: ${drift.resolution}\n`);
       }
     }
+  }
 
-    rows.push(`${digest}  ${relPath}`);
+  await saveDigestCache(digestCache);
+
+  // Set-operation report: no more per-file [STABLE]/[CHANGED] dump.
+  //
+  //   missing    — declared mutable/trusted resources that are ABSENT
+  //                from dist/ (the declaration promises a file the
+  //                build did not produce).
+  //   unexpected — artifacts PRESENT in dist/ that are neither trusted
+  //                (key directories, declared resources, generated
+  //                pages) nor STABLE relative to the baseline: stray,
+  //                undeclared, untrusted files.
+  //
+  // Self-referential artifacts are excluded from the missing report:
+  // checksums.txt is skipped by the walk itself and
+  // documents/drift-report.json is written to public/ AFTER vite copies
+  // public/ into dist/, so it lands in dist/ on the NEXT build only.
+  const WALK_EXCLUDED = new Set([
+    "checksums.txt",
+    "documents/drift-report.json",
+  ]);
+  const presentPaths = new Set(statsByPath.keys());
+  const declaredMissing = [...declaredSet]
+    .filter((p) => !presentPaths.has(p) && !WALK_EXCLUDED.has(p))
+    .sort();
+  const unexpectedUntrusted = [...statsByPath.entries()]
+    .filter(([relPath, info]) => !info.trusted && info.status !== "STABLE")
+    .map(([relPath, info]) => ({ relPath, status: info.status }))
+    .sort((a, b) => a.relPath.localeCompare(b.relPath));
+
+  const trustedCount = [...statsByPath.values()].filter(
+    (info) => info.trusted,
+  ).length;
+  const stableCount = [...statsByPath.values()].filter(
+    (info) => info.status === "STABLE",
+  ).length;
+  process.stdout.write(
+    `Checksums: ${rows.length} artifact(s) hashed ` +
+      `(${cacheHits} from digest cache, ${cacheMisses} computed)\n` +
+      `  trusted: ${trustedCount}, stable: ${stableCount}\n`,
+  );
+
+  // Font CDN availability gate: the built CSS must reference font URLs
+  // the CDN actually still serves.  When GitHub has terminated access or
+  // removed the files, the build's fallback (build/fontCdnFallbackPlugin.ts)
+  // should have deployed npm copies to public/blog/references/fonts/ —
+  // the pass then verifies those referenced files are present in dist/.
+  // A mismatch in either direction is genuine drift: a deployed stylesheet
+  // referencing fonts nothing serves would break typography site-wide.
+  const fontCssFiles = [...statsByPath.keys()].filter(
+    (relPath) => relPath.endsWith(".css") && !relPath.startsWith("documents/"),
+  );
+  let fontCssText = "";
+  for (const relPath of fontCssFiles) {
+    try {
+      fontCssText += await readFile(resolve(distRoot, relPath), "utf8");
+    } catch {
+      // unreadable stylesheet: the walk already surfaced it
+    }
+  }
+  const remoteFontRefs = extractFontRefs(fontCssText);
+  const fallbackFontRefs = extractFallbackRefs(fontCssText);
+  const fontCdnCheck = remoteFontRefs.length
+    ? await checkRemoteAvailability(remoteFontRefs)
+    : { available: [], unavailable: [] };
+  const fallbackMissing = fallbackFontRefs.filter(
+    (p) => !presentPaths.has(p.replace(/^\//, "")),
+  );
+  const fontCdn = {
+    checkedAt: new Date().toISOString(),
+    remoteReferenced: remoteFontRefs.length,
+    remoteUnavailable: fontCdnCheck.unavailable,
+    fallbackDeployed: fallbackFontRefs.length > 0,
+    fallbackFiles: fallbackFontRefs.filter((p) =>
+      presentPaths.has(p.replace(/^\//, "")),
+    ),
+  };
+  if (remoteFontRefs.length > 0) {
+    process.stdout.write(
+      fontCdnCheck.unavailable.length === 0
+        ? `Font CDN: ${remoteFontRefs.length} remote font URL(s) verified reachable\n`
+        : `Font CDN: ${fontCdnCheck.unavailable.length}/${remoteFontRefs.length} ` +
+            `remote font URL(s) UNREACHABLE:\n` +
+            fontCdnCheck.unavailable.map((u) => `  ${u}\n`).join(""),
+    );
+  } else if (fallbackFontRefs.length > 0) {
+    process.stdout.write(
+      `Font CDN: npm fallback active — ${fallbackFontRefs.length} font file(s) ` +
+        `served from /blog/references/fonts/\n`,
+    );
+  }
+  for (const url of fontCdnCheck.unavailable) {
+    driftViolations.push({
+      relPath: url,
+      status: "CHANGED",
+      resolution: "font-cdn-unavailable",
+      note: "stylesheet references a CDN font the remote no longer serves",
+    });
+  }
+  for (const fallbackRef of fallbackMissing) {
+    driftViolations.push({
+      relPath: fallbackRef,
+      status: "NEW",
+      resolution: "font-cdn-fallback-missing",
+      note: "stylesheet references a local fallback font absent from dist/",
+    });
+  }
+
+  if (declaredMissing.length > 0) {
+    const lines = declaredMissing.map((p) => `  MISSING  ${p}`);
+    process.stdout.write(
+      `${declaredMissing.length} declared resource(s) absent from dist/:\n` +
+        `${lines.join("\n")}\n`,
+    );
+  }
+  if (unexpectedUntrusted.length > 0) {
+    const lines = unexpectedUntrusted.map(
+      (v) => `  UNTRUSTED  ${v.relPath} (${v.status})`,
+    );
+    process.stdout.write(
+      `${unexpectedUntrusted.length} unexpected, undeclared artifact(s) ` +
+        `present in dist/ (untrusted):\n${lines.join("\n")}\n`,
+    );
   }
 
   // Always emit a drift report so verify-policy can consume a definite
@@ -337,8 +522,9 @@ async function run() {
     {
       baselineUrl: REMOTE_CHECKSUMS_URL,
       generatedAt: new Date().toISOString(),
-      mutablePaths: [...MUTABLE_PATH_SET],
+      trustedPaths: [...DECLARED_MUTABLE_PATHS],
       generatedPaths: [...generatedPaths].sort(),
+      fontCdn,
       violationCount: driftViolations.length,
       violations: driftViolations,
       rehashOnlyCount: rehashOnly.length,
@@ -352,28 +538,6 @@ async function run() {
     2,
   );
   await writeFile(driftReportPath, `${driftReport}\n`, "utf8");
-
-  if (rehashOnly.length > 0) {
-    process.stdout.write(
-      `Drift gate: ${rehashOnly.length} rebuilt artifact(s) differ only in ` +
-        `Vite's injected asset hashes (rehash-only, not drift)\n`,
-    );
-  }
-  if (liveMatched.length > 0) {
-    process.stdout.write(
-      `Drift gate: ${liveMatched.length} artifact(s) match the live site but ` +
-        `are missing from the baseline manifest (live-match, not drift)\n`,
-    );
-  }
-  if (softMutableViolations.length > 0) {
-    const lines = softMutableViolations.map(
-      (v) => `  ${v.relPath} (${v.status})`,
-    );
-    process.stdout.write(
-      `Drift gate: ${softMutableViolations.length} public/-sourced artifact(s) ` +
-        `are NEW/CHANGED (soft-mutable, listed not gated):\n${lines.join("\n")}\n`,
-    );
-  }
 
   if (driftViolations.length > 0) {
     const lines = driftViolations.map((v) => {
