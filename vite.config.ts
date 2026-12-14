@@ -12,6 +12,8 @@ import {
 import { blogDocumentsPlugin } from "./build/blogDocumentsPlugin.ts";
 import { contentTreesPlugin } from "./build/contentTreesPlugin.ts";
 import { cssSourceMapCommentPlugin } from "./build/cssSourceMapCommentPlugin.ts";
+import { stripXpFontFacePlugin } from "./build/stripXpFontFacePlugin.ts";
+import { fontCdnFallbackPlugin } from "./build/fontCdnFallbackPlugin.ts";
 import { routeSkeletonsPlugin } from "./build/routeSkeletonsPlugin.ts";
 import { projectMtimesPlugin } from "./build/projectMtimesPlugin.ts";
 import { contentTargetsPlugin } from "./build/contentTargetsPlugin.ts";
@@ -42,6 +44,12 @@ export default defineConfig({
     // The 98.css dist ships sourceMappingURL comments into the bundle; the
     // maps are not deployed, so Firefox logs a 404 for each. Strip them.
     cssSourceMapCommentPlugin(),
+    // Fonts come from raw.githubusercontent.com (see src/styles/fonts-cdn.css);
+    // strip 98.css's own @font-face blocks so no woff/woff2 is packaged.
+    stripXpFontFacePlugin(),
+    // If GitHub stops serving the raw font files, fall back to the npm
+    // copies under public/blog/references/ for this build.
+    fontCdnFallbackPlugin(fromRoot(".")),
     // Older browsers (QtWebEngine 5.15 = Chromium 87, 2020): the legacy
     // plugin injects ONLY the missing language features — detected against
     // the targets — into the modern bundle (modernPolyfills) and emits a

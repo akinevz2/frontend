@@ -3,12 +3,15 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import "xp.css/dist/98.css";
 import "react-toastify/dist/ReactToastify.css";
-// Self-hosted Fira Code (400;700) — replaces the Google Fonts stylesheet
-// (which was a render-blocking third-party request and kept getting its
-// cookies rejected). Same family name, same unicode-range subsets, same
-// font-display: swap.
-import "@fontsource/fira-code/400.css";
-import "@fontsource/fira-code/700.css";
+// Fonts served from raw.githubusercontent.com instead of being packaged
+// into dist/assets/: Fira Code (400;700) from the fontsource/font-files
+// repo (same family name, unicode-range subsets and font-display: swap as
+// the @fontsource packages this replaces), and the XP theme fonts from the
+// akinevz2/XP.css submodule repo — overriding the url(fonts/converted/...)
+// @font-face blocks that the stripXpFontFacePlugin removes from the
+// bundled 98.css. Imported AFTER 98.css so the later @font-face
+// declarations win the CSS font matching.
+import "./styles/fonts-cdn.css";
 import "./styles/index.css";
 import { App } from "./shell/App";
 import { SignalProvider } from "./lib/signals";
