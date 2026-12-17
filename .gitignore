@@ -34,7 +34,6 @@
 .scannerwork/
 .vscode/*
 .vscode/*
-admin/wwwroot/
 dist
 dist
 dist-ssr
