@@ -103,7 +103,7 @@ export type Project = {
   content: Section;
 };
 
-export type MenuVisibility = false | "onlyHere" | "admin";
+export type MenuVisibility = false | "onlyHere";
 
 /** An entry of pages.json. `hidden` also removes it from the sitemap. */
 export type Route = {

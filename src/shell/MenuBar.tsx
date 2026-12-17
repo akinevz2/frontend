@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { getCookie } from "@/lib/cookies";
 import { useSignals } from "@/lib/signals";
 import { visibleMenuItems } from "./menu";
 
@@ -14,10 +13,7 @@ export function MenuBar() {
   // Hotkeys command navigation, so they dispatch: the shell owns the
   // router-aware handler. The <Link> elements below stay real anchors.
   const { dispatch } = useSignals();
-  const items = useMemo(
-    () => visibleMenuItems(pathname, getCookie("admin") === "akinevz"),
-    [pathname],
-  );
+  const items = useMemo(() => visibleMenuItems(pathname), [pathname]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

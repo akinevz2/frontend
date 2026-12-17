@@ -59,22 +59,6 @@
 
   "deploy/": null,
 
-  "admin/": [
-    "*.cs",
-    "*.csproj",
-    "*.json",
-    "*.md",
-    "*.py",
-    "*.sh",
-    "Dockerfile",
-    "Makefile"
-  ],
-  "admin/deploy/": ["*.conf", "*.env", "*.service", "*.sh"],
-  "admin/frontend/": ["*.html", "*.json", "*.ts"],
-  "admin/frontend/src/": ["*.css", "*.ts", "*.tsx"],
-  "admin/Models/": ["*.cs"],
-  "admin/Services/": ["*.cs"],
-
   "aws/": null,
 
   ".github/": ["*.md", "*.yml"],

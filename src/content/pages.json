@@ -12,7 +12,7 @@
     "title": "sitemap of kine's website",
     "description": "an immersive map of the site, assets, and crawlable surfaces",
     "page": "SitemapPage",
-    "menu": "admin"
+    "menu": false
   },
   {
     "path": "/contact",
