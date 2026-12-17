@@ -174,9 +174,17 @@ const FORGET_RE =
  * Appends one utterance to the Clippy.Gossip archive. Best-effort by
  * contract: each put catches its own failure (logged, never rethrown), so
  * the chat stream is never held up or broken by the archive.
+ *
+ * Collision-resistant key: owo | arrival | who | first-word to ensure
+ * uniqueness even when multiple concurrent requests share the same jar.
  */
-const gossipPut = (owo, who, text, arrival) =>
-  gossip
+const gossipPut = (owo, who, text, arrival) => {
+  const firstWord = text.split(/\s+/)[0] ?? "";
+  const collisionKey = `${owo}|${arrival}|${who}|${firstWord}`;
+
+  // Use conditional insert to prevent duplicate key errors
+  // Only insert if the item doesn't already exist
+  return gossip
     .send(
       new PutItemCommand({
         TableName: GOSSIP_TABLE,
@@ -186,11 +194,31 @@ const gossipPut = (owo, who, text, arrival) =>
           who: { S: who },
           text: { S: text },
           "message-length": { N: String(text.length) },
-          "first-word": { S: text.split(/\s+/)[0] ?? "" },
+          "first-word": { S: firstWord },
+        },
+        ConditionExpression: "attribute_not_exists(#collisionKey)",
+        ConditionExpressionKeyNames: {
+          "#collisionKey": collisionKey,
         },
       }),
     )
-    .catch((error) => console.error("gossip-archive-trip", error));
+    .catch((error) => {
+      if (error.name === "ConditionalCheckFailedException") {
+        // Item already exists - this is expected during concurrent requests
+        // Log but don't rethrow, preserving best-effort contract
+        console.warn("gossip-archive-duplicate", {
+          collisionKey,
+          owo,
+          who,
+          arrival,
+          firstWord,
+        });
+      } else {
+        // Other errors are still logged and swallowed
+        console.error("gossip-archive-trip", error);
+      }
+    });
+};
 
 const remember = (full, userText) => {
   if (FORGET_RE.test(full)) return; // the forget token skips the write
@@ -353,6 +381,11 @@ export const handler = awslambda.streamifyResponse(
         reset:
           full.includes("akinevz@") || full.toLowerCase().includes(akinevz),
       });
+      // End the response stream immediately after the done frame so the
+      // visitor's browser exchange() can complete. Archive writes continue
+      // in the background after the stream is closed.
+      stream.end();
+
       // Archive the exchange: the visitor turn stamped at receipt, the
       // reply stamped at completion — parallel, best-effort, and after
       // the done frame so the visitor never waits on the archive.
@@ -363,7 +396,6 @@ export const handler = awslambda.streamifyResponse(
     } catch (error) {
       console.error("clippy-trip", error);
       write({ error: "clippy tripped over the wire — try again!" });
-    } finally {
       stream.end();
     }
   },

@@ -13,7 +13,9 @@
     {
       "Sid": "GossipNeverReadNeverDelete",
       "Effect": "Deny",
-      "Principal": "*",
+      "Principal": {
+        "AWS": "arn:aws:iam::253488672891:role/clippy-bedrock"
+      },
       "Action": [
         "dynamodb:GetItem",
         "dynamodb:BatchGetItem",
@@ -21,6 +23,7 @@
         "dynamodb:Scan",
         "dynamodb:DeleteItem",
         "dynamodb:BatchWriteItem",
+        "dynamodb:UpdateItem",
         "dynamodb:DeleteTable",
         "dynamodb:DescribeTable",
         "dynamodb:DescribeContinuousBackups",
@@ -29,6 +32,15 @@
         "dynamodb:ExportTableToPointInTime",
         "dynamodb:RestoreTableToPointInTime"
       ],
+      "Resource": "arn:aws:dynamodb:eu-west-2:253488672891:table/Clippy.Gossip"
+    },
+    {
+      "Sid": "GossipNeverOtherActions",
+      "Effect": "Deny",
+      "Principal": {
+        "AWS": "arn:aws:iam::253488672891:role/clippy-bedrock"
+      },
+      "Action": "dynamodb:*",
       "Resource": "arn:aws:dynamodb:eu-west-2:253488672891:table/Clippy.Gossip"
     }
   ]
