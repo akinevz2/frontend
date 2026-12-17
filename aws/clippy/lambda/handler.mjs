@@ -353,6 +353,11 @@ export const handler = awslambda.streamifyResponse(
         reset:
           full.includes("akinevz@") || full.toLowerCase().includes(akinevz),
       });
+      // End the response stream immediately after the done frame so the
+      // visitor's browser exchange() can complete. Archive writes continue
+      // in the background after the stream is closed.
+      stream.end();
+
       // Archive the exchange: the visitor turn stamped at receipt, the
       // reply stamped at completion — parallel, best-effort, and after
       // the done frame so the visitor never waits on the archive.
@@ -363,7 +368,6 @@ export const handler = awslambda.streamifyResponse(
     } catch (error) {
       console.error("clippy-trip", error);
       write({ error: "clippy tripped over the wire — try again!" });
-    } finally {
       stream.end();
     }
   },
