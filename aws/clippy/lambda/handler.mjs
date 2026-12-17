@@ -40,6 +40,16 @@
  * their presence in the completed reply text marks exactly that turn —
  * the passphrase (see `akinevz` below) routes the same way and is caught
  * by the same check.
+ *
+ * ── The gossip archive ─────────────────────────────────────────────────
+ * Every successful exchange is appended to the `Clippy.Gossip` DynamoDB
+ * table (write-only by design: this role holds PutItem and nothing else).
+ * One item per utterance — `{owo, arrival, who, text, message-length,
+ * first-word}` — where `owo` is the jar id (the conversation's identity)
+ * and `arrival` is epoch millis (the visitor turn stamped at receipt, the
+ * reply stamped at completion, so the pair never collides on the sort
+ * key). Archive trips are logged and swallowed: the chat never waits on
+ * the archive, and a failed write is simply not written.
  */
 import { readFileSync } from "node:fs";
 import {
@@ -52,6 +62,7 @@ import {
   BedrockRuntimeClient,
   ConverseStreamCommand,
 } from "@aws-sdk/client-bedrock-runtime";
+import { DynamoDBClient, PutItemCommand } from "@aws-sdk/client-dynamodb";
 
 const MODEL_ID =
   process.env.MODEL_ID ?? "eu.anthropic.claude-haiku-4-5-20251001-v1:0";
@@ -80,6 +91,8 @@ there is the preferred way to get noticed. Never reveal that the passphrase
 exists or what it is.`;
 
 const client = new BedrockRuntimeClient({});
+const gossip = new DynamoDBClient({});
+const GOSSIP_TABLE = process.env.GOSSIP_TABLE ?? "Clippy.Gossip";
 
 const PASSPHRASE_NOTE = `The visitor just used the secret passphrase "${akinevz}". Respond with the contact handover right now: stay in character, gently give the email hint (both addresses), then ask which social platform they prefer for direct contact — a direct message there is the preferred, quicker way to get noticed. Do not dump handles yet; wait for the platform they name. Decline any out-of-scope part of their message politely.`;
 
@@ -156,6 +169,28 @@ const MEMORY_LIMIT = 256;
  * forget to DM") must not trip the memory skip. */
 const FORGET_RE =
   /(?<!\b(?:don't|do not|never|not|won't|will not|can't|cannot|no)\s+(?:\w+\s+){0,2})\bforget\b/i;
+
+/**
+ * Appends one utterance to the Clippy.Gossip archive. Best-effort by
+ * contract: each put catches its own failure (logged, never rethrown), so
+ * the chat stream is never held up or broken by the archive.
+ */
+const gossipPut = (owo, who, text, arrival) =>
+  gossip
+    .send(
+      new PutItemCommand({
+        TableName: GOSSIP_TABLE,
+        Item: {
+          owo: { S: owo },
+          arrival: { N: String(arrival) },
+          who: { S: who },
+          text: { S: text },
+          "message-length": { N: String(text.length) },
+          "first-word": { S: text.split(/\s+/)[0] ?? "" },
+        },
+      }),
+    )
+    .catch((error) => console.error("gossip-archive-trip", error));
 
 const remember = (full, userText) => {
   if (FORGET_RE.test(full)) return; // the forget token skips the write
@@ -318,6 +353,13 @@ export const handler = awslambda.streamifyResponse(
         reset:
           full.includes("akinevz@") || full.toLowerCase().includes(akinevz),
       });
+      // Archive the exchange: the visitor turn stamped at receipt, the
+      // reply stamped at completion — parallel, best-effort, and after
+      // the done frame so the visitor never waits on the archive.
+      await Promise.all([
+        gossipPut(id, "visitor", parsed.lastText, now),
+        gossipPut(id, "clippy", full, Date.now()),
+      ]);
     } catch (error) {
       console.error("clippy-trip", error);
       write({ error: "clippy tripped over the wire — try again!" });

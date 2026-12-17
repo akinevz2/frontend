@@ -12,6 +12,12 @@
         "arn:aws:bedrock:eu-west-2:253488672891:inference-profile/eu.anthropic.claude-haiku-4-5-20251001-v1:0",
         "arn:aws:bedrock:eu-*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0"
       ]
+    },
+    {
+      "Sid": "GossipPutOnly",
+      "Effect": "Allow",
+      "Action": "dynamodb:PutItem",
+      "Resource": "arn:aws:dynamodb:eu-west-2:253488672891:table/Clippy.Gossip"
     }
   ]
 }
