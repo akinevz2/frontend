@@ -3,7 +3,7 @@
   "title": "herbctl",
   "description": "the herbstluftwm keybind imperatives: every composite mod- binding as a plain-named verb - the float-register state machines, the navigation chains, the layout cyclers - compiled to a standalone bunli binary.",
   "github": "https://github.com/akinevz2/herbctl",
-  "lastModified": "2026-11-28",
+  "lastModified": "2026-12-16",
   "content": {
     "heading": "herbctl - the keybind imperatives, as a native binary",
     "content": [
@@ -49,17 +49,17 @@
           },
           {
             "heading": "herbstutil - the primitives underneath",
-            "content": "targets herbstutil ^0.3.0",
+            "content": "tracks herbstutil#main",
             "link": "https://github.com/akinevz2/herbstutil"
           },
           {
             "heading": "doftiles - the keybinds that spawn it",
-            "content": "v1.0.0",
+            "content": "{{registry:doftiles}}",
             "link": "/projects/doftiles"
           },
           {
             "heading": "polyframes - the sibling binary",
-            "content": "v2.2.0",
+            "content": "{{registry:polyframes}}",
             "link": "/projects/polyframes"
           }
         ],
@@ -82,5 +82,5 @@
     ]
   },
   "curated": true,
-  "group": "system"
+  "group": "latest"
 }

@@ -34,6 +34,11 @@
     {
       "heading": "News (New and updated, fresh release!)",
       "content": [
+        {
+          "heading": "the make overhaul",
+          "content": "offline syncing rebuild publish",
+          "link": "/blog/releases/doftiles_make_overhaul"
+        },
         "# Developing an operating system",
         {
           "heading": "herbstluftwm and herbstutil",

@@ -3,7 +3,7 @@
   "title": "polyframes",
   "description": "polybar window-list renderer for herbstluftwm: a bunli/bun CLI compiled to a standalone native binary - rofi menus, typed one-shot window rules, and the WM read as typed JSON via herbstutil; the float-register imperatives come from herbctl.",
   "github": "https://github.com/akinevz2/polyframes",
-  "lastModified": "2026-11-28",
+  "lastModified": "2026-12-16",
   "content": {
     "heading": "polyframes - the polybar window-list renderer binary",
     "content": [
@@ -51,7 +51,7 @@
       },
       {
         "heading": "stable in v2.x",
-        "status": "v2.2.0",
+        "status": "{{registry:polyframes}}",
         "content": [
           "the releases page ships a standalone linux-x64 (glibc) binary - no toolchain, no runtime deps:",
           "```sh\nu=https://github.com/akinevz2/polyframes/releases/latest/download\ncurl -fL $u/polyframes-linux-x64 -o ~/.local/bin/polyframes\nchmod +x ~/.local/bin/polyframes\n```",
@@ -64,22 +64,22 @@
         "content": [
           {
             "heading": "github repository",
-            "content": "v2.2.0",
+            "content": "{{registry:polyframes}}",
             "link": "https://github.com/akinevz2/polyframes"
           },
           {
             "heading": "doftiles - the dotfiles it ships from",
-            "content": "v1.0.0",
+            "content": "{{registry:doftiles}}",
             "link": "https://github.com/akinevz2/doftiles"
           },
           {
             "heading": "herbctl - the keybind imperatives",
-            "content": "targets herbctl (github main, unpinned)",
+            "content": "tracks herbctl#main",
             "link": "/projects/herbctl"
           },
           {
             "heading": "herbstutil - the JSON bridge",
-            "content": "targets herbstutil ^0.3.1",
+            "content": "tracks herbstutil#main",
             "link": "/projects/herbstutil"
           }
         ],
@@ -102,5 +102,5 @@
     ]
   },
   "curated": true,
-  "group": "system"
+  "group": "latest"
 }

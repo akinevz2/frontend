@@ -3,7 +3,7 @@
   "title": "doftiles",
   "description": "personal dotfiles as a GNU stow repository: one package per directory, installed into your user directory with a single command; herbstluftwm as the window manager, on-deploy as the installer.",
   "github": "https://github.com/akinevz2/doftiles",
-  "lastModified": "2026-12-07",
+  "lastModified": "2026-12-16",
   "content": {
     "heading": "doftiles - the stow packages",
     "content": [
@@ -96,17 +96,23 @@
       {
         "heading": "the recipes",
         "content": [
-          "`make install` - the full deploy: build the installer, stow the packages, apply the recorded config, report status.",
+          "`make depends` - the single dependency entry point: toolchain metapackages (bun, rustup), submodule sync, the on-deploy build, the trust sweep, and the adapter install. each step is idempotent and skips when current. `make bootstrap` is an alias.",
           "",
-          "`make bootstrap` - a fresh machine: submodule checkouts, toolchain bootstrap and the build/install walk for every submodule artifact.",
+          "`make install` - the OFFLINE deploy: configure (only when no config is recorded or a manifest changed), the wm.depends binary walk, preserve, packages install. no sync.",
           "",
-          "`make update` - the safe pull: fetch, fast-forward, materialize the pinned submodules. `make update install` runs the install step exactly once.",
+          "`make reinstall` - the SYNCING install: pull the repo and submodules, rebuild on-deploy, then the full install flow. the live recipe is `make sudo reinstall YES=1`.",
           "",
-          "`make stow-<pkg>` / `make unstow-<pkg>` - one package in or out.",
+          "`make stow` - restow from disk, OFFLINE (no build, no sync). `make restow` - the syncing variant: pull + build + restow.",
+          "",
+          "`make update` - sync only: fetch, fast-forward, every submodule to its latest published commit. `make rebuild` - the FULL PIPELINE: update + build + install + stow.",
+          "",
+          "`make ff-to-development` - the publish flow: preflight (refuses untracked/unstaged files), commit the staged set with a message from `make describe` (a describe failure aborts - no fallback), sync, rebase, push, fast-forward main. `DEPLOY=0` skips the closing stow.",
+          "",
+          "`make stow-<pkg>` / `make unstow-<pkg>` - one package in or out (`FORCE=1` builds the package's adapter first).",
           "",
           "`make status` - the health check: installer, services, credentials reminder.",
           "",
-          "the whole chain is headless-friendly with `YES=1`; anything needing root asks through an interactive terminal instead of hanging."
+          "knobs: `FORCE=1` is the non-interactive + fail-safe knob, `YES=1` bypasses confirmations, `TIMEOUT=<s>` caps each on-deploy sub-invocation, `SYNC=0` builds from the checkouts as they are. anything needing root asks through an interactive terminal instead of hanging."
         ],
         "theme": "open"
       },
@@ -123,15 +129,30 @@
       },
       {
         "heading": "stable in v1.0.0",
-        "status": "v1.0.0",
+        "status": "{{registry:doftiles}}",
         "content": [
-          "the deployment scope is defined by four manifests - stows.depends, wm.depends, system.depends, services.depends, one file each - no per-package code, no hardcoded paths; the manifests decide what gets deployed, the per-package makefiles decide how.",
+          "the deployment scope is defined by four manifests - stow.depends, wm.depends, system.depends, services.depends, one file each - no per-package code, no hardcoded paths; the manifests decide what gets deployed, the per-package makefiles decide how.",
           "",
           "the display is resolved in exactly one place: the probe unit runs first and exports it to the systemd user manager; every WM-side unit requires it.",
           "",
           "the install step is one chain - configure, preserve, packages install, status.",
           "",
-          "`make update` never rebuilds what it does not need to; a fresh submodule pin lands its binary through the unconditional rebuild."
+          "`make update` is sync-only - it builds and deploys nothing by itself; the full update+build+deploy pipeline rides `make rebuild`."
+        ],
+        "theme": "open"
+      },
+      {
+        "heading": "the make overhaul",
+        "content": [
+          "the Makefile is delegation-only: every target is a short sequence of on-deploy commands, the procedural deploy logic lives in the on-deploy binary, and each stow package owns its recipes in its own adapter makefile.",
+          "",
+          "the command model splits along one seam - OFFLINE vs SYNCING: `make stow` and `make install` work from what is on disk, `make restow` and `make reinstall` pull first, and `make rebuild` is the full pipeline. `make depends` folds bootstrap, toolchain, trust and adapter install into one idempotent entry point.",
+          "",
+          "the publish flow is commit-first: `make ff-to-development` commits the staged set with a message from `make describe` (a describe failure aborts - there is no fallback message), then syncs, rebases, pushes and fast-forwards main.",
+          "",
+          "manifest bounding holds the selection together: the union of the *.depends manifests is the configured selection, a package that drops out is retired (`make retire-removed`: adapter uninstall + unstow) before the next deploy proceeds.",
+          "",
+          "the whole overhaul is documented in [the make overhaul post](/blog/releases/doftiles_make_overhaul)."
         ],
         "theme": "open"
       },
@@ -140,11 +161,11 @@
         "content": [
           "the whole system deploys from one repository:",
           "",
-          "```sh\ngit clone https://github.com/akinevz2/doftiles ~/dots\ncd ~/dots\nmake bootstrap    # submodules, toolchains, artifact walk\nmake toolchain    # the toolchains the packages build with\nmake install      # stow the packages, apply the recorded config\n```",
+          "```sh\ngit clone https://github.com/akinevz2/doftiles ~/dots\ncd ~/dots\nmake depends      # toolchains, submodules, on-deploy, trust, adapters\nmake install      # offline: config, packages, preserve\n```",
           "",
-          "updating is two recipes:",
+          "the day-to-day is three commands:",
           "",
-          "```sh\nmake update          # fetch, fast-forward, materialize the pins\nmake update install  # ...and run the install step exactly once\n```",
+          "```sh\nmake update                # sync: fetch + ff + submodules to latest\nmake rebuild               # full pipeline: build + install + stow\nmake ff-to-development     # publish: commit staged changes, rebase, push\n```",
           "",
           "the full walkthrough (headless runs, the update path) is a separate post: [try it out](/blog/releases/try_it_out)."
         ],
@@ -191,5 +212,5 @@
       }
     ]
   },
-  "group": "core"
+  "group": "latest"
 }

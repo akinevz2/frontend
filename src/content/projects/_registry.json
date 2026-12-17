@@ -1,6 +1,6 @@
 {
   "source": "github.com/akinevz2 (tags/releases) + raw package.json + registry.npmjs.org",
-  "generatedAt": "2026-11-28T17:58:32.969Z",
+  "generatedAt": "2026-12-17T00:51:15.592Z",
   "mode": "registry",
   "projects": {
     "doftiles": {
@@ -15,17 +15,18 @@
       "repo": "akinevz2/on-deploy",
       "tag": "v1.6.1",
       "tagAt": null,
-      "manifestVersion": "1.6.1",
+      "manifestVersion": "1.8.1",
       "npm": null,
-      "version": "v1.6.1"
+      "version": "v1.8.1",
+      "drift": "the tag (v1.6.1) lags the manifest (v1.8.1) — tag the release"
     },
     "herbctl": {
       "repo": "akinevz2/herbctl",
-      "tag": "v1.20.1",
+      "tag": "v1.23.4",
       "tagAt": null,
-      "manifestVersion": "1.20.1",
-      "npm": "1.20.0",
-      "version": "v1.20.1"
+      "manifestVersion": "1.23.4",
+      "npm": "1.23.4",
+      "version": "v1.23.4"
     },
     "herbstutil": {
       "repo": "akinevz2/herbstutil",
@@ -37,11 +38,12 @@
     },
     "polyframes": {
       "repo": "akinevz2/polyframes",
-      "tag": "v2.5.0",
+      "tag": "v2.6.1",
       "tagAt": null,
-      "manifestVersion": "2.5.0",
+      "manifestVersion": "2.6.2",
       "npm": "2.5.0",
-      "version": "v2.5.0"
+      "version": "v2.6.2",
+      "drift": "the tag (v2.6.1) lags the manifest (v2.6.2) — tag the release"
     },
     "got-source": {
       "repo": "akinevz2/got-source",
@@ -53,11 +55,11 @@
     },
     "pagerts": {
       "repo": "akinevz2/pagerts",
-      "tag": "v2.0.5",
+      "tag": "v2.1.0",
       "tagAt": null,
-      "manifestVersion": "2.0.5",
-      "npm": "2.0.5",
-      "version": "v2.0.5"
+      "manifestVersion": "2.1.0",
+      "npm": "2.1.0",
+      "version": "v2.1.0"
     },
     "graphbrowser": {
       "repo": "akinevz2/graphbrowser",
@@ -85,19 +87,19 @@
     },
     "opencode-screencast": {
       "repo": "akinevz2/opencode-screencast",
-      "tag": null,
+      "tag": "v0.2.0-beta.1",
       "tagAt": null,
-      "manifestVersion": "0.1.0",
+      "manifestVersion": "0.2.0-beta.1",
       "npm": null,
-      "version": "v0.1.0"
+      "version": "v0.2.0-beta.1"
     },
     "frontend": {
       "repo": "akinevz2/frontend",
-      "tag": "v3.0.0",
+      "tag": "v3.3.3",
       "tagAt": null,
-      "manifestVersion": "3.0.0",
+      "manifestVersion": "3.3.3",
       "npm": null,
-      "version": "v3.0.0"
+      "version": "v3.3.3"
     },
     "development": {
       "repo": "akinevz2/development",

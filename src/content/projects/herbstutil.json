@@ -3,7 +3,7 @@
   "title": "herbstutil",
   "description": "the herbstluftwm compatibility layer: herbstclient attr output as clean typed JSON, shell completion mirroring herbstclient's own, and the parse/attr primitives every sibling tool builds on.",
   "github": "https://github.com/akinevz2/herbstutil",
-  "lastModified": "2026-11-28",
+  "lastModified": "2026-12-16",
   "content": {
     "heading": "herbstutil - the JSON bridge to herbstluftwm",
     "content": [
@@ -58,9 +58,10 @@
       },
       {
         "heading": "stable in v1.x",
-        "status": "v1.1.0",
+        "status": "{{registry:herbstutil}}",
         "content": [
-          "the global command installs from a plain `npm install -g herbstutil` wherever bun exists - the package runs its bun-executed source, no build step to trust and no dist blob to ship.",
+          "the global command installs from a plain `npm install -g herbstutil` wherever bun exists - the package runs its bun-executed source, no build step and no dist blob to ship.",
+          "through the dots adapter the package declares a `trust:` target: `make depends` sweeps every adapter that declares one and runs `bun pm trust -g herbstutil` - the global grant bun needs for the package's postinstall (bunli generate) to execute.",
           "the help text is terse and prints on stdout; the version in bunli.config and package.json can never diverge (the config spreads the package manifest).",
           "the completion verb ships as `shell-completions`, registered first so help reads attr, parse, shell-completions in the natural order.",
           "the parse contract is the stable surface: typed JSON with value / children / attributes, rectangles and points as objects."
@@ -122,7 +123,7 @@
         "content": [
           {
             "heading": "github repository",
-            "content": "v1.1.0",
+            "content": "{{registry:herbstutil}}",
             "link": "https://github.com/akinevz2/herbstutil"
           },
           {
@@ -155,5 +156,5 @@
     ]
   },
   "curated": true,
-  "group": "system"
+  "group": "latest"
 }

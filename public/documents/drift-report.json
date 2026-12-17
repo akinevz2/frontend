@@ -1,6 +1,6 @@
 {
   "baselineUrl": "https://akinevz.com/checksums.txt",
-  "generatedAt": "2026-12-14T08:21:31.990Z",
+  "generatedAt": "2026-12-17T01:19:32.380Z",
   "trustedPaths": [
     "addons/",
     "blog/",
@@ -119,6 +119,8 @@
     "blog/random/work-for-soundcloud.html",
     "blog/random/work-for-soundcloud/index.html",
     "blog/releases.html",
+    "blog/releases/doftiles_make_overhaul.html",
+    "blog/releases/doftiles_make_overhaul/index.html",
     "blog/releases/doftiles_snapshots.html",
     "blog/releases/doftiles_snapshots/index.html",
     "blog/releases/doftiles_ux.html",
@@ -239,7 +241,7 @@
     "wow/index.html"
   ],
   "fontCdn": {
-    "checkedAt": "2026-12-14T08:21:31.988Z",
+    "checkedAt": "2026-12-17T01:19:32.380Z",
     "remoteReferenced": 34,
     "remoteUnavailable": [],
     "fallbackDeployed": false,

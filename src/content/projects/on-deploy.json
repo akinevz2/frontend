@@ -3,7 +3,7 @@
   "title": "on-deploy",
   "description": "the doftiles deployment orchestrator: verifies the WM-stack binaries, installs the missing ones through per-distro deploy scripts (batched behind one sudo elevation), manages the language toolchains the package builds need, drives the per-package depends Makefiles, and provisions the session stack from declarative manifests.",
   "github": "https://github.com/akinevz2/on-deploy",
-  "lastModified": "2026-11-28",
+  "lastModified": "2026-12-16",
   "content": {
     "heading": "on-deploy - the deployment orchestrator",
     "content": [
@@ -26,7 +26,9 @@
           "",
           "the requirement walk is batched: resolve every missing binary up front, then ONE package-manager command for the whole deduped package set - one sudo elevation, one consent gate, then every planned binary is re-verified. root credentials are granted UP FRONT (sudo -v on a clean tty) before any TUI, prompt or output - the mid-run password prompt is gone.",
           "",
-          "the prompts ride a raw line reader (bun's readline wedges), and the menu works scripted or interactive."
+          "the prompts ride a raw line reader (bun's readline wedges), and the menu works scripted or interactive.",
+          "",
+          "FORCE=1 propagates through dotsMakeVars to every adapter Makefile invocation - packages install, depends --install, the managed verbs all carry it on the make command line, so the knob rides the delegation instead of dying at the boundary."
         ],
         "theme": "open"
       },
@@ -62,12 +64,15 @@
         "theme": "open"
       },
       {
-        "heading": "stable in v1.6.x",
-        "status": "v1.6.1",
+        "heading": "stable in v1.8.x",
+        "status": "{{registry:on-deploy}}",
         "content": [
+          "v1.8.1 - retiring a unit also clears its leftover failed status (the status of a unit with no file is stale by definition).",
+          "v1.8.0 - an unstowed package takes its services with it; services-check retires orphaned units.",
+          "v1.7.0 - configure never clobbers a manifest; system.depends override comments; the dropped-package notice.",
           "v1.6.0 - the USER-BRANCH configuration model: the skip-worktree dance is retired; configure reads the manifest and writes the live file (ONE *.depends file each).",
           "v1.5.0 - the buffered-output sanitisation pass + the consent doctrine: sudo credentials are granted up front, the batched install is one sudo elevation and one consent gate.",
-          "the adapter router resolves DOTS + PKG_ROOT from the doftiles.conf record for every make run; managed links the adapters' built binaries (herbctl, polyframes, polytags).",
+          "the adapter router passes DOTS + PKG_ROOT - and FORCE=1 when the environment carries it - on every make command line; managed links the adapters' built binaries (herbctl, polyframes, polytags).",
           "the four manifests, configure and the session walk are the stable surface since 1.4.0."
         ],
         "theme": "open"
@@ -77,22 +82,22 @@
         "content": [
           {
             "heading": "github repository",
-            "content": "v1.6.1",
+            "content": "{{registry:on-deploy}}",
             "link": "https://github.com/akinevz2/on-deploy"
           },
           {
             "heading": "doftiles - what it deploys",
-            "content": "v1.0.0",
+            "content": "{{registry:doftiles}}",
             "link": "/projects/doftiles"
           },
           {
             "heading": "herbctl - the adapter the managed step links",
-            "content": "v1.20.1",
+            "content": "{{registry:herbctl}}",
             "link": "/projects/herbctl"
           },
           {
             "heading": "polyframes - the artifact the depends step builds",
-            "content": "v2.5.0",
+            "content": "{{registry:polyframes}}",
             "link": "/projects/polyframes"
           }
         ],
@@ -115,5 +120,5 @@
     ]
   },
   "curated": true,
-  "group": "system"
+  "group": "latest"
 }

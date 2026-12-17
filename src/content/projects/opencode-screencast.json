@@ -3,7 +3,7 @@
   "title": "opencode-screencast",
   "description": "an OpenCode plugin for live herbstluftwm screencasts: floating narration and delegation windows, a geometry toolkit for the floating layer (disjoin_rects partitioning, batch fitting, tiling surgery), audience callbacks over dunst, and a typed OOP scenario layer whose runs serialize to replayable script files.",
   "github": "https://github.com/akinevz2/opencode-screencast",
-  "lastModified": "2026-10-31",
+  "lastModified": "2026-12-16",
   "content": {
     "heading": "opencode-screencast - the agent performs, the audience watches",
     "content": [
@@ -55,8 +55,8 @@
         "theme": "open"
       },
       {
-        "heading": "stable so far - v0.1.x",
-        "status": "v0.1.0",
+        "heading": "stable so far",
+        "status": "{{registry:opencode-screencast}}",
         "content": [
           "sentinel-based completion (no window-title guesses), capture-at-start window identity, and the disjoin_rects placement slot are the stable floor of the plugin.",
           "",
@@ -69,7 +69,7 @@
         "content": [
           {
             "heading": "github repository",
-            "content": "0.1.0 (no tags yet)",
+            "content": "{{registry:opencode-screencast}}",
             "link": "https://github.com/akinevz2/opencode-screencast"
           },
           {
@@ -82,5 +82,5 @@
       }
     ]
   },
-  "group": "system"
+  "group": "latest"
 }
