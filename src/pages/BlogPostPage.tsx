@@ -34,9 +34,19 @@ export const BlogPostPage = () => {
   const { dispatch } = useSignals();
   const content = useMemo(() => {
     const src = decodeURI(pathname);
+    const pathName = src.split("/").pop() ?? src;
+    // Try .html.md first, then fall back to .md (not .json, which is handled separately)
+    // Extract the base path without extension
+    let embedPath = pathname;
+    if (pathname.endsWith(".html")) {
+      embedPath = pathname.slice(0, -5); // Remove .html extension
+    }
+    const embed = embedPath.endsWith(".md")
+      ? `${embedPath}.html.md`
+      : `${embedPath}.md`;
     return {
-      heading: src.split("/").pop() ?? src,
-      embed: `${pathname}.md`,
+      heading: pathName,
+      embed: embed,
     };
   }, [pathname]);
   const pathName = decodeURI(pathname).split("/").pop() ?? "";
