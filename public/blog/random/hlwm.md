@@ -5,4 +5,4 @@ the agent narrates what it is doing.
 
 Please watch:
 
-<https://youtu.be/n_L-E8K_gcg>
+[Herbstluftwm automation](https://youtu.be/n_L-E8K_gcg)

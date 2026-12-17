@@ -1,5 +1,11 @@
 import { useLocation } from "react-router-dom";
-import { projectPath, projects, type Item, type Section } from "@/content";
+import {
+  projectPath,
+  projectShortPath,
+  projects,
+  type Item,
+  type Section,
+} from "@/content";
 import { normalizePath } from "@/shell/resolveRoute";
 import { useSignals } from "@/lib/signals";
 import { PageWindows } from "@/window";
@@ -12,17 +18,26 @@ export const ProjectPage = () => {
   // the single router-aware "app:navigate" handler.
   const { dispatch } = useSignals();
   const path = normalizePath(useLocation().pathname);
-  const project = projects.find((p) => projectPath(p) === path);
+
+  // Support both /projects/<slug> and /<slug> paths
+  const project = projects.find((p) => {
+    const fullPath = projectPath(p);
+    const shortPath = projectShortPath(p);
+    return path === fullPath || path === shortPath;
+  });
+
   if (!project) return null;
   const content = {
     theme: "open" as const,
     ...project.content,
     content: toItems(project.content.content),
   };
+  // Navigate back to the original path (short path if used)
+  const leavePath = path.startsWith("/projects/") ? "/projects" : path;
   return (
     <PageWindows
       content={content}
-      onLeave={() => dispatch("app:navigate", { to: "/projects" })}
+      onLeave={() => dispatch("app:navigate", { to: leavePath })}
     />
   );
 };
