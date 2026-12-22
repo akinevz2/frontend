@@ -68,8 +68,14 @@ export function withRouteMeta(
   const title = escapeHtml(route.title);
   // truncated for the head tags only; JSON-LD keeps the full text
   const description = escapeHtml(truncateDescription(route.description));
+  // Redirect (alias) routes canonicalize to their TARGET: a stub that
+  // must not be indexed claims the canonical URL of the page it
+  // redirects to (hashless — fragments never take part in canonical).
+  const canonicalPath = route.alias
+    ? normalizeRoute(route.alias.split("#")[0] ?? route.alias)
+    : normalizeRoute(route.path);
   const url = escapeHtml(
-    new URL(normalizeRoute(route.path), SITE_ORIGIN).toString(),
+    new URL(canonicalPath, SITE_ORIGIN).toString(),
   );
   const image = escapeHtml(new URL("/avatar.png", SITE_ORIGIN).toString());
   const { width, height } = avatarDimensions();
@@ -132,5 +138,21 @@ export function withRouteMeta(
     ["jsonld", jsonLdTag],
   ];
 
-  return tags.reduce((acc, [key, tag]) => replaceMeta(acc, key, tag), html);
+  const withTags = tags.reduce(
+    (acc, [key, tag]) => replaceMeta(acc, key, tag),
+    html,
+  );
+
+  if (!route.alias) return withTags;
+
+  // Redirect stub: noindex (it must never be indexed; canonical is not
+  // a guarantee) plus an immediate meta refresh so static-host crawlers
+  // follow the redirect without executing the SPA bundle. The refresh
+  // target keeps the alias's full value (hash included).
+  const target = escapeHtml(new URL(route.alias, SITE_ORIGIN).toString());
+  const stubTags = [
+    `<meta name="robots" content="noindex, follow" />`,
+    `<meta http-equiv="refresh" content="0; url=${target}" />`,
+  ].join("\n    ");
+  return withTags.replace("</head>", `  ${stubTags}\n  </head>`);
 }

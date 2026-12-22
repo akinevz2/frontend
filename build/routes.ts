@@ -71,7 +71,7 @@ function projectRouteConfigs(dir: string, pages: RouteConfig[]): RouteConfig[] {
     };
     return taken
       ? [base]
-      : [base, { path: short(project), ...common, hidden: true }];
+      : [base, { path: short(project), ...common, alias: base.path, hidden: true }];
   });
 }
 

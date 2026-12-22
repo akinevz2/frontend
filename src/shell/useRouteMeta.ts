@@ -33,7 +33,14 @@ function routeJsonLd(route: Route): object | null {
  * build (src/lib/seo), so the static head and the navigated head agree. */
 export function useRouteMeta(route: Route) {
   useEffect(() => {
-    const url = `${ORIGIN}${route.path === "/" ? "/" : route.path}`;
+    // Aliases (redirect stubs) canonicalize to their target, hashless —
+    // the same computation withRouteMeta performs at build time.
+    const canonicalPath = route.alias
+      ? (route.alias.split("#")[0] ?? route.alias)
+      : route.path === "/"
+        ? "/"
+        : route.path;
+    const url = `${ORIGIN}${canonicalPath}`;
     const description = truncateDescription(route.description);
     document.title = route.title;
     setMeta('meta[name="description"]', "content", description);

@@ -15,8 +15,25 @@ services:
     # compute when the uploaded build's drift report is missing, corrupt,
     # or reports unresolved violations (verify-policy.mjs needs no
     # node_modules — node builtins only).
-    buildCommand: git submodule update --init --recursive && npm run verify:policy && npm install && npm --prefix xp.css install --no-audit --no-fund && npm --prefix xp.css run build && npm run build
+    # The dist gate after npm run build passes the deploy only when
+    # EVERY emitted manifest path exists on disk non-empty (plus the
+    # sitemap): a static host must never ship a half-populated dist —
+    # a failed gate keeps the previous complete deploy live.
+    buildCommand: git submodule update --init --recursive && npm run verify:policy && npm install && npm --prefix xp.css install --no-audit --no-fund && npm --prefix xp.css run build && npm run build && npm run verify:dist
     staticPublishPath: ./dist
+    # Cache policy against mixed-version "partial website" fetches:
+    # hashed bundle assets are immutable (far-future), documents/pages
+    # revalidate so a fresh HTML can never resolve removed old chunks.
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /favicon.ico
+        name: Cache-Control
+        value: public, max-age=86400
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate
     routes:
       - type: redirect
         source: /404
