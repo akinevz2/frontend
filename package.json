@@ -73,7 +73,10 @@
     "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },
-  "repository": "github:akinevz2/frontend",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akinevz2/frontend.git"
+  },
   "homepage": "https://akinevz.com",
   "bugs": {
     "url": "https://github.com/akinevz2/frontend/issues"
