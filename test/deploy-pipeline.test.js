@@ -20,8 +20,13 @@ test("the deploy build neither regenerates content nor runs the checksums pipeli
   assert.doesNotMatch(build, /refresh/);
 });
 
-test("build:gated is the full pipeline: build + checksums", () => {
-  assert.equal(scripts["build:gated"], "npm run build && npm run checksums");
+test("build:gated is the full pipeline: build + checksums + dist gate", () => {
+  // The pipeline ends with verify:dist so a gated build never emits a
+  // half-populated dist — the same dist gate Render's deploy re-runs.
+  assert.equal(
+    scripts["build:gated"],
+    "npm run build && npm run checksums && npm run verify:dist",
+  );
 });
 
 test("build:prep refreshes soundcloud, then gated build, then the gate", () => {
