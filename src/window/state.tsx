@@ -261,10 +261,15 @@ export const toSlug = (heading: string): string => {
   return dashed.slice(start, end);
 };
 
-/** Blog posts are addressed as ?post=slug, everything else by #tree-index.
- * The depth-0 root is excluded from ?post= addressing: findTarget's
- * slug lookup only dives under the root, so emitting the slug for it
- * generates a dead permalink from the very rail that shows the button. */
+/** Query slugs address a window by heading on ANY page: ?post= is the
+ * blog's canonical permalink form, ?section= its generic alias ("Track:
+ * <title>" headings resolve as ?section=track-<title> under ?post= too).
+ * A value no heading's slug answers is tried against the tree-index ids
+ * (?section=0.2.95) — the only disambiguator when two sections share a
+ * heading (duplicate track titles). The depth-0 root is excluded from
+ * slug addressing: findTarget's slug lookup only dives under the root,
+ * so emitting the slug for it generates a dead permalink from the very
+ * rail that shows the button. */
 export function permalinkFor(node: WindowNode, mode: PermalinkMode): string {
   const { origin, pathname } = window.location;
   if (mode === "post" && node.depth > 0 && node.heading) {
@@ -287,7 +292,8 @@ function bookmarkUrlFor(node: WindowNode, mode: PermalinkMode): string {
 }
 
 /** The window named by the URL — or by the history entry's BOOKMARK:
- * ?post=slug (the blog's permalink mode) addresses a post by heading,
+ * ?post=slug (the blog's permalink form; ?section= is the generic
+ * alias, both resolve on any page).
  * #tree-index addresses any window by id, and the ?post/hash lookup
  * loses to nothing — the bookmark answers only when the URL names no
  * window at all, which is exactly the off-site departure's form (the
@@ -295,12 +301,14 @@ function bookmarkUrlFor(node: WindowNode, mode: PermalinkMode): string {
  * ?post wins when both a slug and a hash are set (they could name
  * different windows); the hash is the fallback over the bookmark. */
 function findTarget(windows: WindowNode[]) {
-  const slug = new URLSearchParams(location.search).get("post");
+  const params = new URLSearchParams(location.search);
+  const slug = params.get("post") ?? params.get("section");
   if (slug) {
     const post = windows.find(
       (w) => w.depth > 0 && w.heading && toSlug(w.heading) === slug,
     );
     if (post) return post;
+    return windows.find((w) => w.depth > 0 && w.id === slug);
   }
   const hash = location.hash.slice(1);
   if (hash) return windows.find((w) => w.id === hash);
@@ -313,9 +321,11 @@ function findTarget(windows: WindowNode[]) {
  * landing shapes apart: a fresh permalink, a maximize push popped
  * back/forward onto, and the hash-free off-site return. */
 const namedByUrl = (target: WindowNode): boolean => {
-  const slug = new URLSearchParams(location.search).get("post");
+  const slug =
+    new URLSearchParams(location.search).get("post") ??
+    new URLSearchParams(location.search).get("section");
   if (slug && target.depth > 0 && target.heading)
-    return toSlug(target.heading) === slug;
+    return toSlug(target.heading) === slug || slug === target.id;
   return decodeURIComponent(location.hash.slice(1)) === target.id;
 };
 
