@@ -520,6 +520,25 @@ body.feef69-page .clippy {
   display: none;
 }
 
+/* Small screens and heavy zoom: 120px of avatar beside a 180px sticker
+ * is most of a phone's viewport (and a desktop deeply zoomed in falls
+ * into the 768px branch too) — the row shrinks so avatar + bubble +
+ * insets still fit inside the viewport they anchor to. The avatar width
+ * is restated in one place here; the mobile chat sheet below derives
+ * its overflow from the same number, so the two can never drift. */
+@media screen and (max-width: 768px) {
+  .clippy-image {
+    width: 72px;
+    max-width: 20vw;
+  }
+
+  /* The sticker never widens past what the row can show: 100vw minus
+   * avatar (72px), gap, and both insets. */
+  .clippy-bubble {
+    max-width: min(180px, calc(100vw - 72px - 0.4rem - 2rem));
+  }
+}
+
 /* The beam fits the hand. */
 @media (max-width: 768px) {
   main.feef69-page {
@@ -669,12 +688,15 @@ main.feef69-page a:focus-visible {
 /* Mobile: the panel caps at the full screen width — it grows LEFTWARD
    past the viewport edge (the container is right-anchored beside the
    mascot), so the visible sheet is 100% of the screen while its right
-   edge — and its speech tail — stay glued to Clippy. The 8.9rem is the
-   avatar stack the overflow must cover (1rem inset + 0.4rem gap +
-   7.5rem avatar). */
+   edge — and its speech tail — stay glued to Clippy. The avatar stack
+   the overflow must cover is in px + rem, the same units the avatar
+   itself is sized in (the small-screen rule above): 1rem inset + 0.4rem
+   gap + 72px avatar. rem here could drift from the avatar's px at odd
+   zoom levels, but the drift now over-covers (the sheet clips harmlessly
+   past the left edge) instead of under-covering. */
 @media screen and (max-width: 768px) {
   .clippy-chat-bubble {
-    width: calc(100vw + 8.9rem);
+    width: calc(100vw + 72px + 1.4rem);
   }
 }
 
